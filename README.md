@@ -2,41 +2,44 @@
 
 `FIELD NOTES / TECHNICAL RESEARCH / LAB EXPERIENCES`
 
-A personal collection of things I investigate, experiment with and learn while working through penetration-testing labs.
+A personal, workflow-driven reference for techniques I investigate and practise while working through authorised penetration-testing labs.
 
-Some notes are about techniques, some are about tools, and some are about things that took far too long to figure out.
+The goal is not to collect commands without context. Each guide explains **what to look for, when to investigate it, how to interpret the result, and what to do next**.
 
-## What's inside?
+## Contents
 
-| Section | Topics |
+| Section | Purpose |
 |---|---|
-| Network Enumeration | Nmap, SMB, FTP, SNMP, service discovery |
-| Linux Security | Enumeration, permissions, privilege escalation |
-| Windows Security | Users, services, privileges, misconfigurations |
-| Active Directory | Domain enumeration, authentication, lateral movement |
-| Web Exploitation | SQLi, XSS, LFI, file uploads |
-| Pivoting & Tunnelling | SSH, Chisel, Socat, internal networks |
+| [Network Enumeration](./Network-Enumeration/) | Nmap, port discovery, service identification and network-service investigation |
+| [Assembly](./Assmembly/) | x86-64 Assembly, memory representation and low-level fundamentals |
+| [Web Exploitation](./web-exploitation/) | Input discovery, XSS and web application testing methodology |
+| [Windows](./Windows/README.md) | Standalone Windows enumeration, service investigation, initial access, credential discovery and local privilege escalation |
+| [Active Directory](./Active-Directory/README.md) | Domain discovery, LDAP, Kerberos, authentication, lateral movement and domain attack paths |
 
-## How I document things
+## How to use these notes
 
-I try to include:
+1. Start with the relevant workflow or README.
+2. Follow the decision points that match the services and access level discovered.
+3. Use the commands as examples, not as a substitute for understanding their output.
+4. Verify important findings manually before treating them as vulnerabilities.
+5. Follow the linked references when a technique requires deeper study.
 
-- What the technique does.
-- How to recognise the situation.
-- Commands and practical examples.
-- What happened when I tested it.
-- Mistakes and things worth remembering.
-- Possible remediation where relevant.
+## Documentation conventions
 
-These are personal notes, so the content will keep evolving as I learn more.
+- **Objective:** What the check is intended to discover.
+- **When to use:** The observation that makes the check relevant.
+- **Enumeration:** Commands and practical examples.
+- **Interpretation:** What a result means and what it does not prove.
+- **Next step:** The most useful follow-up investigation.
+- **References:** Primary documentation and further reading.
 
-## A few ground rules
+Commands are labelled by environment where practical: Kali/Linux, Windows CMD, PowerShell or SQL. Replace example values such as TARGET, DOMAIN, USER and DC_IP with values from an authorised lab.
 
-- Experiments are performed in authorised lab environments.
-- No passwords, private keys, tokens or sensitive information.
-- No restricted machine solutions or exam material.
-- Explanations and examples should be reproducible.
+## Scope and safety
 
----
+- All practical testing is intended for systems I own or have explicit permission to assess.
+- Do not publish passwords, hashes, tokens, private keys, VPN files, flags or other sensitive lab data.
+- Respect platform rules and exam confidentiality requirements.
+- Validate commands and tool syntax against the installed version before relying on them.
 
-`STATUS: ACTIVELY MAINTAINED`
+These notes are actively maintained and will evolve as techniques are tested and understood.
