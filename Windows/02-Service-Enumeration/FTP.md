@@ -4,21 +4,44 @@
 
 Determine whether FTP exposes anonymous access, useful files, writable locations or credentials. FTP may be hosted by Windows IIS or a third-party service; identify the actual implementation before drawing conclusions.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Confirm the service
 
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -p21 -sC -sV TARGET
+# Scan the target ports and identify the services exposed.
+nmap -Pn -p21 -sC -sV __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-sC` | Flag/option | Nmap: runs the default set of discovery scripts. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+
 
 Record the banner, version, supported authentication behaviour and whether the server advertises explicit or implicit TLS. Do not send credentials over an unencrypted connection unless the authorised lab specifically requires it.
 
 ## 2. Test anonymous access
 
 ~~~bash
-ftp TARGET
+# Start an FTP connection to the target.
+ftp __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `ftp` | Command/tool | Starts an FTP client for file-transfer operations. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+
 
 At the prompt, try the service's documented anonymous login, commonly:
 
@@ -48,20 +71,45 @@ For a directory listing or download issue, check passive versus active FTP behav
 Use a local working directory and retain the original filename:
 
 ~~~bash
+# Create the local directory for downloaded files.
 mkdir -p ftp-files
+# Change to the selected local directory.
 cd ftp-files
-ftp TARGET
+# Start an FTP connection to the target.
+ftp __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `-p` | Flag/option | NetExec: supplies the password. |
+| `ftp` | Command/tool | Starts an FTP client for file-transfer operations. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+
 
 Inside FTP, use get for individual files. For batch retrieval, understand the server's directory layout first and avoid collecting unrelated data.
 
 After download:
 
 ~~~bash
-file interesting-file
-sha256sum interesting-file
-strings -a interesting-file | less
+# Identify the downloaded file type.
+file __FILE_NAME__
+# Calculate the file's SHA-256 hash.
+sha256sum __FILE_NAME__
+# Print readable text found in the file.
+strings -a __FILE_NAME__ | less
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `file` | Command/tool | Identifies the type of a downloaded file. |
+| `__FILE_NAME__` | Placeholder | Name of the file. |
+| `sha256sum` | Command/tool | Calculates a SHA-256 hash so file integrity can be checked. |
+| `strings` | Command/tool | Prints readable text sequences found inside a file. |
+
 
 For text, XML, INI, scripts and backups, inspect the content with a suitable parser or text viewer. Search for credential-related fields only in relevant files.
 
