@@ -8,23 +8,23 @@ Every value that the reader must supply is written between double underscores.
 
 | Placeholder | Replace it with |
 |---|---|
-| `__TARGET_IP__` | IP address of the target machine |
-| `__DC_IP__` | IP address of the Domain Controller |
-| `__DOMAIN_FQDN__` | Full DNS domain name, for example `corp.example.local` |
-| `__DOMAIN_DN__` | LDAP domain name, for example `DC=corp,DC=example,DC=local` |
-| `__APP_DIRECTORY__` | Directory path of the application being inspected |
-| `__USERNAME__` | Account name being used |
-| `__PASSWORD__` | Account password, only where the example requires one |
-| `__USER_LIST_FILE__` | File containing usernames, one per line |
-| `__SHARE_NAME__` | SMB share name |
-| `__SERVICE_NAME__` | Windows service name |
-| `__RID__` | Relative ID of a domain user or group |
-| `__ATTACKER_IP__` | Kali/VPN address reachable from the target |
-| `__FILE_NAME__` | File name being transferred or inspected |
-| `__FILE_PATH__` | Full path to a file |
-| `__DIRECTORY_PATH__` | Full path to a directory |
-| `__PORT__` | Port number |
-| `__PORT_LIST__` | Comma-separated list of port numbers |
+| __TARGET_IP__ | IP address of the target machine |
+| __DC_IP__ | IP address of the Domain Controller |
+| __DOMAIN_FQDN__ | Full DNS domain name, for example corp.example.local |
+| __DOMAIN_DN__ | LDAP domain name, for example DC=corp,DC=example,DC=local |
+| __APP_DIRECTORY__ | Directory path of the application being inspected |
+| __USERNAME__ | Account name being used |
+| __PASSWORD__ | Account password, only where the example requires one |
+| __USER_LIST_FILE__ | File containing usernames, one per line |
+| __SHARE_NAME__ | SMB share name |
+| __SERVICE_NAME__ | Windows service name |
+| __RID__ | Relative ID of a domain user or group |
+| __ATTACKER_IP__ | Kali/VPN address reachable from the target |
+| __FILE_NAME__ | File name being transferred or inspected |
+| __FILE_PATH__ | Full path to a file |
+| __DIRECTORY_PATH__ | Full path to a directory |
+| __PORT__ | Port number |
+| __PORT_LIST__ | Comma-separated list of port numbers |
 
 Replace the complete placeholder, including both pairs of underscores. Do not include the underscores in the real value.
 
@@ -41,11 +41,10 @@ Here, the IP and domain are example values. The DNS service-record name and SRV 
 
 | Part | Type | Meaning |
 |---|---|---|
-| `dig` | Command/tool | Sends a DNS query and displays the response. |
-| `@192.0.2.10` | Server value | Tells dig to send the query to this DNS server. The address is an example and must be replaced with the DNS server you intend to query. |
-| `_ldap._tcp.dc._msdcs.corp.example.local` | DNS query name | Names the LDAP service record for the example domain. Replace the domain portion with the domain you are assessing. |
-| `SRV` | Record type | Requests a DNS service record, which can return the service host and port. |
-
+| dig | Command/tool | Sends a DNS query and displays the response. |
+| @192.0.2.10 | Server value | Tells dig to send the query to this DNS server. The address is an example and must be replaced with the DNS server you intend to query. |
+| _ldap._tcp.dc._msdcs.corp.example.local | DNS query name | Names the LDAP service record for the example domain. Replace the domain portion with the domain you are assessing. |
+| SRV | Record type | Requests a DNS service record, which can return the service host and port. |
 
 ## 2. How to identify command parts
 
@@ -62,9 +61,12 @@ Capital letters alone do not mean that a word is a placeholder. Use the labels i
 
 ## 3. Comments in command blocks
 
-Comments explain what a command is for. In Bash and PowerShell, comments begin with `#`. In Windows CMD, comments begin with `REM`. Comments are not executed as part of the command.
+Comments explain what a command is for:
 
-Interactive commands entered inside tools such as smbclient or rpcclient are shown separately where needed. Do not add shell comments to an interactive prompt unless that tool supports them.
+- Bash and PowerShell comments begin with #.
+- Windows CMD comments begin with REM.
+
+Comments are not executed as part of the command. Interactive commands entered inside tools such as smbclient or rpcclient are shown separately where needed. Do not add shell comments to an interactive prompt unless that tool supports them.
 
 ## 4. What the breakdown explains
 
@@ -73,3 +75,69 @@ The breakdown directly below a command identifies its tool, flags, placeholders 
 ## 5. Password handling
 
 Some examples show a password placeholder to make the syntax clear. Never put real passwords, hashes, tokens or other secrets in public notes, screenshots or GitHub. Prefer an interactive prompt or a tool's supported secret-handling option when available.
+
+## 6. Windows shell coverage: PowerShell and CMD.exe
+
+For each Windows-side task in a dedicated attack guide, show both PowerShell and CMD.exe commands whenever both shells can perform the same operation.
+
+### Required presentation
+
+Label the shell before every command block.
+
+**PowerShell**
+
+~~~powershell
+# PowerShell command and explanation comment
+Get-Service
+~~~
+
+**CMD.exe**
+
+~~~cmd
+REM CMD command and explanation comment
+sc.exe query
+~~~
+
+These examples illustrate shell labels and comment syntax. A guide must choose commands that actually perform the same requested task; do not assume their output or capabilities are identical.
+
+### Command explanations
+
+For each shell version:
+
+- Explain what the command does.
+- Explain important flags, parameters, operators and arguments.
+- Identify placeholders and the values the reader must replace.
+- Describe the useful parts of expected output.
+- State version or tooling requirements when relevant.
+
+### Do not invent equivalents
+
+Not every PowerShell cmdlet has a native CMD built-in equivalent, and some older Windows utilities may be absent on modern systems. If no genuine CMD equivalent exists, say **No direct native CMD equivalent**. When useful, show an explicit alternative, such as launching PowerShell from CMD, but label it as invoking PowerShell rather than presenting it as a CMD command.
+
+Likewise, if a task has a native CMD command but no direct PowerShell equivalent, state that and show the practical way to run it from PowerShell.
+
+### Using CMD from an Evil-WinRM PowerShell session
+
+Evil-WinRM normally provides a PowerShell prompt. A one-off CMD command can be run from that prompt with:
+
+~~~powershell
+# Run whoami /priv through CMD and return to the PowerShell prompt.
+cmd.exe /c "whoami /priv"
+~~~
+
+To open an interactive CMD session:
+
+~~~powershell
+# Start an interactive CMD shell inside the remote session.
+cmd.exe
+~~~
+
+Run exit at the CMD prompt to return to the PowerShell prompt. The command after /c is executed by CMD; PowerShell syntax such as pipelines and cmdlets should not be placed inside that quoted CMD command.
+
+### Scope of the rule
+
+The dual-shell requirement applies to commands executed on Windows. Kali/Linux commands, Impacket, NetExec, BloodHound and other external tools do not need artificial PowerShell or CMD equivalents. Explain which machine and shell each command runs on.
+
+## 7. Password handling and public notes
+
+Never commit real passwords, hashes, tokens, private keys, lab flags or target-specific secrets. Use placeholders and sanitised sample output. Prefer interactive password prompts or a tool's supported secret-handling option over putting secrets in shell history.
