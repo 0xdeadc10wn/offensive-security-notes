@@ -21,9 +21,28 @@ Do not assume every host requires every phase. Let evidence determine the next a
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -p- -T4 --min-rate 1000 TARGET -oN tcp-all-ports.txt
-nmap -Pn -sC -sV -p PORTS TARGET -oN tcp-services.txt
+# Discover all TCP ports on the target and save the scan output
+nmap -Pn -p- -T4 --min-rate 1000 __TARGET_IP__ -oN tcp-all-ports.txt
+
+# Identify services and versions on the ports found in the first scan
+nmap -Pn -sC -sV -p __PORT_LIST__ __TARGET_IP__ -oN tcp-services.txt
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans the target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | Replace with the target machine's IP address. |
+| `-Pn` | Flag | Skips host discovery and scans the target as if it is online. |
+| `-p-` | Flag | Scans all TCP ports from 1 to 65535. |
+| `-T4` | Flag | Uses a faster timing profile. Reduce it if the VPN or target is unstable. |
+| `--min-rate 1000` | Flag + value | Requests at least 1,000 packets per second. This may be too aggressive on slow or unstable networks. |
+| `-oN` | Flag | Saves the scan in normal text format to the file that follows it. |
+| `-sC` | Flag | Runs Nmap's default discovery scripts. |
+| `-sV` | Flag | Attempts to identify service names and versions. |
+| `-p __PORT_LIST__` | Flag + placeholder | Scans only the comma-separated ports found in the first scan. |
+| `__PORT_LIST__` | Placeholder | Replace with the discovered port list, for example `21,80,445`. |
 
 Use a more conservative timing profile if the target or VPN is unstable. Run UDP enumeration separately when the engagement scope and time budget justify it.
 
@@ -46,18 +65,45 @@ The presence of a port is a clue, not proof that a service is vulnerable or even
 Run a small situational-awareness set before hunting for exploits:
 
 ~~~cmd
+REM Show the current Windows account
 whoami
+
+REM Show the account, groups and privileges in the current access token
 whoami /all
+
+REM Show the computer name and Windows system details
 hostname
 systeminfo
+
+REM Show network interfaces, routes and nearby devices
 ipconfig /all
 route print
 arp -a
+
+REM Show network connections, owning process IDs and running processes
 netstat -ano
 tasklist /svc
+
+REM Show Windows services and scheduled tasks
 sc.exe query state= all
 schtasks /query /fo LIST /v
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `whoami` | Command | Displays the current Windows account. |
+| `/all` | Flag | Displays the account SID, groups and privileges in the current token. |
+| `hostname` | Command | Displays the computer's hostname. |
+| `systeminfo` | Command | Displays Windows version, build, hardware and other system details. |
+| `ipconfig /all` | Command + flag | Displays detailed network settings for all interfaces. |
+| `route print` | Command + argument | Displays the computer's routing table. |
+| `arp -a` | Command + flag | Displays cached IP-to-MAC address mappings. |
+| `netstat -ano` | Command + flags | Shows network connections/listeners, numeric addresses and owning process IDs. |
+| `tasklist /svc` | Command + flag | Lists running processes and the services hosted by each process. |
+| `sc.exe query state= all` | Command + arguments | Lists services in all states, not only running services. |
+| `schtasks /query /fo LIST /v` | Command + flags | Lists scheduled tasks in a detailed list format. |
 
 PowerShell equivalents and interpretation are in [Post-compromise enumeration](./04-Post-Exploitation.md).
 
