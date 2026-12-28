@@ -29,6 +29,7 @@ systeminfo
 | `/all` | Flag/option | whoami: displays the full current identity and token information. |
 | `hostname` | Command/tool | Displays the computer's hostname. |
 | `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
+
 PowerShell:
 
 ~~~powershell
