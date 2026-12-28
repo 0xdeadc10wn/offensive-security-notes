@@ -22,7 +22,7 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 | LLMNR/NBT-NS Poisoning and NetNTLM Capture | Additional | [NTLM relay prerequisites](./03-Authentication-Attacks.md#6-ntlm-relay-prerequisites-not-assumptions) |
 | NTLM Relay | Additional | [NTLM relay prerequisites](./03-Authentication-Attacks.md#6-ntlm-relay-prerequisites-not-assumptions) |
 | LDAP Pass-Back from AD-integrated applications | Additional · Return-derived | [LDAP discovery context](./01-Discovery-and-Enumeration.md#2-identify-ldap-naming-contexts) |
-| DCSync | Additional · Requires replication rights | [Directory replication rights](./05-Domain-Privilege-Escalation.md#7-directory-replication-rights) |
+| DCSync | Core · Requires replication rights | [Directory replication rights](./05-Domain-Privilege-Escalation.md#7-directory-replication-rights) |
 | NTDS.dit extraction through a Volume Shadow Copy | Additional | [Backup-difference reasoning](../Windows/05-Credential-Discovery.md#10-backup-difference-reasoning) |
 
 ## 2. NTLM hash and Kerberos ticket attacks
@@ -63,7 +63,7 @@ These are Windows host privilege-escalation techniques, not attacks against the 
 | Service DACL abuse (SERVICE_CHANGE_CONFIG, start/stop rights and related permissions) | Core | [Services](../Windows/06-Privilege-Escalation.md#3-services) |
 | Built-in privileged group abuse (Server Operators, Backup Operators, Print Operators) | Core | [User rights and built-in groups](../Windows/06-Privilege-Escalation.md#2-check-user-rights-and-built-in-groups) |
 | Windows token privilege abuse (for example, SeBackupPrivilege, SeRestorePrivilege and SeImpersonatePrivilege) | Core | [User rights and built-in groups](../Windows/06-Privilege-Escalation.md#2-check-user-rights-and-built-in-groups) |
-| Scheduled task abuse | Core | [Scheduled tasks](../Windows/06-Privilege-Escalation.md#4-scheduled-tasks-and-startup-items) |
+| Scheduled task abuse | Core | [Scheduled tasks](../Windows/06-Privilege-Escalation.md#4-scheduled-tasks-and-startup) |
 
 ## Dedicated guide layout as pages are written
 
