@@ -1,6 +1,6 @@
 # Windows Service Enumeration
 
-Use this index after the external scan identifies a service. Each protocol has different authentication behaviour and different useful enumeration methods.
+Use this index after the external scan identifies a service. Each protocol has different authentication behaviour and different useful enumeration methods. Command examples use the shared [Command and Placeholder Style Guide](../../COMMAND-STYLE.md): replace every `__PLACEHOLDER__` and read the breakdown below each command.
 
 ## Service decision table
 
