@@ -83,7 +83,8 @@ ftp __TARGET_IP__
 
 | Part | Type | Meaning |
 |---|---|---|
-| `-p` | Flag/option | NetExec: supplies the password. |
+| `-p` | Flag/option | Nmap: selects the port or ports to scan. |
+| `21` | Argument/value | TCP port commonly used by FTP. |
 | `ftp` | Command/tool | Starts an FTP client for file-transfer operations. |
 | `__TARGET_IP__` | Placeholder | IP address of the target machine. |
 
