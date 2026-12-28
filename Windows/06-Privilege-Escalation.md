@@ -4,33 +4,73 @@
 
 Determine whether the current Windows principal can reach a more privileged local context through a verified weakness. The usual targets are membership in the local Administrators group or execution as NT AUTHORITY\SYSTEM, but another user context may be the required next step.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 Privilege escalation is evidence-driven. A suspicious service, privilege or old OS build is a lead, not proof.
 
 ## 1. Establish the current context first
 
 ~~~cmd
+REM Display information about the current Windows identity.
 whoami
+REM Display information about the current Windows identity.
 whoami /all
+REM Display the computer's hostname.
 hostname
+REM Display Windows system information.
 systeminfo
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `whoami` | Command/tool | Displays the identity of the current Windows user. |
+| `/all` | Flag/option | whoami: displays the full current identity and token information. |
+| `hostname` | Command/tool | Displays the computer's hostname. |
+| `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
+
 
 PowerShell:
 
 ~~~powershell
+# Query Windows service or operating-system information.
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber, OSArchitecture
+# List installed Windows updates.
 Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 20 HotFixID, InstalledOn
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-CimInstance` | Command/tool | PowerShell cmdlet that queries Windows system information through CIM/WMI. |
+| `Get-HotFix` | Command/tool | PowerShell cmdlet that lists installed Windows updates/hotfixes. |
+| `-Descending` | Flag/option | PowerShell: sorts results from newest/highest to oldest/lowest. |
+| `-First` | Flag/option | PowerShell: limits output to the first specified number of objects. |
+
 
 Record the current user, SID, groups, enabled privileges, integrity level, build, architecture and patch context.
 
 ## 2. Check user rights and built-in groups
 
 ~~~cmd
+REM Display information about the current Windows identity.
 whoami /priv
+REM Display information about the current Windows identity.
 whoami /groups
+REM Run this command for the check described in this section.
 net localgroup administrators
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `whoami` | Command/tool | Displays the identity of the current Windows user. |
+| `/priv` | Flag/option | whoami: displays privileges in the current access token. |
+| `/groups` | Flag/option | whoami: displays the current user's group memberships. |
+
 
 Pay attention to privileges such as:
 - SeImpersonatePrivilege
@@ -48,24 +88,55 @@ A privilege being listed does not automatically mean it is enabled or exploitabl
 Inventory services and their execution identities:
 
 ~~~cmd
+REM Query the selected Windows service.
 sc.exe query state= all
+REM List Windows service details, including path and run-as account.
 wmic service get name,displayname,pathname,startname,startmode
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `sc.exe` | Command/tool | Queries or manages Windows services. |
+| `wmic` | Command/tool | Queries Windows management information. It is deprecated on current Windows releases. |
+
 
 PowerShell alternative:
 
 ~~~powershell
+# Query Windows service or operating-system information.
 Get-CimInstance Win32_Service | Select-Object Name, State, StartName, PathName
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-CimInstance` | Command/tool | PowerShell cmdlet that queries Windows system information through CIM/WMI. |
+
 
 For a candidate service:
 
 ~~~cmd
+REM Query the selected Windows service.
 sc.exe qc SERVICE
+REM Query the selected Windows service.
 sc.exe sdshow SERVICE
-icacls "C:\Path\To\service.exe"
+REM Display permissions on the selected file or directory.
+icacls "__FILE_PATH__"
+REM Display permissions on the selected file or directory.
 icacls "C:\Path\To"
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `sc.exe` | Command/tool | Queries or manages Windows services. |
+| `icacls` | Command/tool | Displays or changes permissions on files and directories. |
+| `__FILE_PATH__` | Placeholder | Full path to the file. |
+
 
 Investigate:
 - Can the current user change the service configuration?
@@ -85,15 +156,36 @@ An unquoted executable path containing spaces may be parsed ambiguously by Windo
 ## 4. Scheduled tasks and startup items
 
 ~~~cmd
+REM Query scheduled-task details.
 schtasks /query /fo LIST /v
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `schtasks` | Command/tool | Queries or manages scheduled tasks. |
+| `/query` | Flag/option | Queries information rather than changing the target setting. |
+| `/fo` | Flag/option | schtasks: sets the output format. |
+| `/v` | Flag/option | curl: in some clients enables verbose output. |
+
 
 PowerShell:
 
 ~~~powershell
+# List scheduled tasks.
 Get-ScheduledTask | Select-Object TaskName, TaskPath, State, Author
+# Query Windows service or operating-system information.
 Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, Location, User
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-ScheduledTask` | Command/tool | PowerShell cmdlet that lists scheduled tasks. |
+| `Get-CimInstance` | Command/tool | PowerShell cmdlet that queries Windows system information through CIM/WMI. |
+
 
 For an interesting task, determine:
 - Run-as account and highest-privilege setting.
@@ -107,10 +199,24 @@ A task configured to run as SYSTEM is not automatically an escalation path.
 ## 5. File and directory permissions
 
 ~~~cmd
-icacls "C:\Path\To\InterestingFile"
-icacls "C:\Path\To\ParentDirectory"
-accesschk.exe -uws "C:\Path\To\InterestingDirectory"
+REM Display permissions on the selected file or directory.
+icacls "__FILE_PATH__"
+REM Display permissions on the selected file or directory.
+icacls "__DIRECTORY_PATH__"
+REM Check the selected object's effective access permissions.
+accesschk.exe -uws "__DIRECTORY_PATH__"
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `icacls` | Command/tool | Displays or changes permissions on files and directories. |
+| `__FILE_PATH__` | Placeholder | Full path to the file. |
+| `__DIRECTORY_PATH__` | Placeholder | Full path to the directory. |
+| `accesschk.exe` | Command/tool | Sysinternals tool that checks effective permissions on Windows objects. |
+| `-uws` | Flag/option | AccessChk: checks write access and searches subdirectories; confirm exact options with the tool's help. |
+
 
 AccessChk is a Sysinternals tool and may not be installed. Check the tool's official documentation and use only a trusted copy in an authorised lab.
 
@@ -121,9 +227,19 @@ Understand the difference between read, write, modify, execute, delete, ownershi
 Check AlwaysInstallElevated in both machine and current-user policy locations:
 
 ~~~cmd
+REM Read the selected Windows registry key or value.
 reg query HKLM\Software\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated
+REM Read the selected Windows registry key or value.
 reg query HKCU\Software\Policies\Microsoft\Windows\Installer /v AlwaysInstallElevated
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `reg` | Command/tool | Queries or changes the Windows registry. |
+| `/v` | Flag/option | curl: in some clients enables verbose output. |
+
 
 Both values must be enabled for the classic AlwaysInstallElevated condition to apply. A single enabled value is insufficient.
 
@@ -188,9 +304,19 @@ This is a triage order, not a guarantee that a particular class will be present.
 After a successful escalation, verify the resulting identity:
 
 ~~~cmd
+REM Display information about the current Windows identity.
 whoami
+REM Display information about the current Windows identity.
 whoami /groups
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `whoami` | Command/tool | Displays the identity of the current Windows user. |
+| `/groups` | Flag/option | whoami: displays the current user's group memberships. |
+
 
 Record the exact misconfiguration, required conditions, evidence and remediation. Do not publish a machine's flags or credentials.
 
