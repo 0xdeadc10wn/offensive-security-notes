@@ -8,23 +8,23 @@ Every value that the reader must supply is written between double underscores.
 
 | Placeholder | Replace it with |
 |---|---|
-| __TARGET_IP__ | IP address of the target machine |
-| __DC_IP__ | IP address of the Domain Controller |
-| __DOMAIN_FQDN__ | Full DNS domain name, for example corp.example.local |
-| __DOMAIN_DN__ | LDAP domain name, for example DC=corp,DC=example,DC=local |
+| `__TARGET_IP__` | IP address of the target machine |
+| `__DC_IP__` | IP address of the Domain Controller |
+| `__DOMAIN_FQDN__` | Full DNS domain name, for example corp.example.local |
+| `__DOMAIN_DN__` | LDAP domain name, for example DC=corp,DC=example,DC=local |
 | __APP_DIRECTORY__ | Directory path of the application being inspected |
-| __USERNAME__ | Account name being used |
-| __PASSWORD__ | Account password, only where the example requires one |
-| __USER_LIST_FILE__ | File containing usernames, one per line |
-| __SHARE_NAME__ | SMB share name |
-| __SERVICE_NAME__ | Windows service name |
-| __RID__ | Relative ID of a domain user or group |
-| __ATTACKER_IP__ | Kali/VPN address reachable from the target |
-| __FILE_NAME__ | File name being transferred or inspected |
-| __FILE_PATH__ | Full path to a file |
-| __DIRECTORY_PATH__ | Full path to a directory |
-| __PORT__ | Port number |
-| __PORT_LIST__ | Comma-separated list of port numbers |
+| `__USERNAME__` | Account name being used |
+| `__PASSWORD__` | Account password, only where the example requires one |
+| `__USER_LIST_FILE__` | File containing usernames, one per line |
+| `__SHARE_NAME__` | SMB share name |
+| `__SERVICE_NAME__` | Windows service name |
+| `__RID__` | Relative ID of a domain user or group |
+| `__ATTACKER_IP__` | Kali/VPN address reachable from the target |
+| `__FILE_NAME__` | File name being transferred or inspected |
+| `__FILE_PATH__` | Full path to a file |
+| `__DIRECTORY_PATH__` | Full path to a directory |
+| `__PORT__` | Port number |
+| `__PORT_LIST__` | Comma-separated list of port numbers |
 
 Replace the complete placeholder, including both pairs of underscores. Do not include the underscores in the real value.
 
@@ -138,6 +138,3 @@ Run exit at the CMD prompt to return to the PowerShell prompt. The command after
 
 The dual-shell requirement applies to commands executed on Windows. Kali/Linux commands, Impacket, NetExec, BloodHound and other external tools do not need artificial PowerShell or CMD equivalents. Explain which machine and shell each command runs on.
 
-## 7. Password handling and public notes
-
-Never commit real passwords, hashes, tokens, private keys, lab flags or target-specific secrets. Use placeholders and sanitised sample output. Prefer interactive password prompts or a tool's supported secret-handling option over putting secrets in shell history.
