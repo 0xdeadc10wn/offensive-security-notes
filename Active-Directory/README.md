@@ -10,9 +10,15 @@ Practical Active Directory enumeration and attack-path notes for authorised labs
 4. [04 - Lateral movement](./04-Lateral-Movement.md): check whether an account can access another in-scope machine.
 5. [05 - Domain privilege escalation](./05-Domain-Privilege-Escalation.md): verify ACL, group, GPO, delegation, replication and certificate-based paths.
 
+## Attack catalogue
+
+Use the [Active Directory Attack Index](./ATTACK-INDEX.md) as the central checklist of techniques to learn and practise. It separates core OSCP-focused topics from additional techniques and links to the current reference material. Dedicated attack guides will be added incrementally rather than as empty placeholders.
+
 ## Command format
 
-All command examples follow the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md). Values such as `__DC_IP__` and `__DOMAIN_FQDN__` are placeholders that must be replaced. Command blocks include comments, and the breakdown below each block identifies flags, fixed syntax and values.
+All command examples follow the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md). Values such as __DC_IP__ and __DOMAIN_FQDN__ are placeholders that must be replaced.
+
+For Windows-side tasks, the dedicated attack guides will provide both PowerShell and CMD.exe examples whenever both shells support the operation. Each command and important flag will be explained. If a native equivalent does not exist in one shell, the guide will say so and provide the closest practical alternative where useful.
 
 ## Working rules
 
