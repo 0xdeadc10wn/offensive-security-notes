@@ -4,6 +4,8 @@
 
 Identify SQL Server instances, understand the authentication method, enumerate database access and determine what the authenticated principal is permitted to do. Database access and operating-system access are separate privilege boundaries.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Confirm SQL Server
 
 The common default TCP port is 1433, but SQL Server can use dynamic or non-standard ports.
@@ -11,8 +13,20 @@ The common default TCP port is 1433, but SQL Server can use dynamic or non-stand
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -sV -p1433 --script ms-sql-info,ms-sql-ntlm-info TARGET
+# Identify the service, version or protocol details on the selected target ports.
+nmap -Pn -sV -p1433 --script ms-sql-info,ms-sql-ntlm-info __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target computer. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `--script` | Flag/option | Nmap: selects the NSE scripts to run. |
+
 
 If other ports or named instances are suspected, investigate the discovered service and any in-scope SQL Browser exposure separately.
 
@@ -28,8 +42,20 @@ Do not assume that a Windows username is automatically a valid SQL login, or tha
 With Impacket, the command name may be impacket-mssqlclient or mssqlclient.py depending on installation:
 
 ~~~bash
-impacket-mssqlclient 'DOMAIN/USER@TARGET' -windows-auth
+# Connect to the SQL Server using the supplied account.
+impacket-mssqlclient '__DOMAIN_FQDN__/__USERNAME__@__TARGET_IP__' -windows-auth
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `impacket-mssqlclient` | Command/tool | Impacket client for connecting to Microsoft SQL Server. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__TARGET_IP__` | Placeholder | IP address of the target computer. |
+| `-windows-auth` | Flag/option | Impacket MSSQL client: uses Windows authentication instead of SQL Server authentication. |
+
 
 For SQL authentication, omit the Windows-auth flag and provide the SQL login. Prefer an interactive password prompt where supported so secrets are not placed in shell history.
 
@@ -38,19 +64,47 @@ For SQL authentication, omit the Windows-auth flag and provide the SQL login. Pr
 Once authenticated, use read-only queries to establish the current context:
 
 ~~~sql
+-- Run a read-only query to inspect SQL Server information.
 SELECT @@VERSION;
+-- Run a read-only query to inspect SQL Server information.
 SELECT SYSTEM_USER;
+-- Run a read-only query to inspect SQL Server information.
 SELECT SUSER_SNAME();
+-- Run a read-only query to inspect SQL Server information.
 SELECT IS_SRVROLEMEMBER('sysadmin');
+-- Run a read-only query to inspect SQL Server information.
 SELECT name FROM sys.databases;
 ~~~
+
+**Query breakdown**
+
+| Part | Meaning |
+|---|---|
+| `SELECT` | Requests the values or rows named after it. |
+| `@@VERSION` | Returns SQL Server product version and build information. |
+| `SYSTEM_USER` | Returns the login identity used for the current SQL session. |
+| `SUSER_SNAME()` | Returns the current SQL Server security context name. |
+| `IS_SRVROLEMEMBER('sysadmin')` | Returns 1 if the current login is a member of sysadmin, 0 if not, or NULL if the role cannot be checked. |
+| `sys.databases` | System view listing databases visible to the current login. |
+
 
 Inspect database and server permissions only to the extent allowed by the current login:
 
 ~~~sql
+-- Run a read-only query to inspect SQL Server information.
 SELECT name FROM sys.server_principals;
+-- Run a read-only query to inspect SQL Server information.
 SELECT name FROM sys.databases;
 ~~~
+
+**Query breakdown**
+
+| Part | Meaning |
+|---|---|
+| `SELECT` | Requests the values or rows named after it. |
+| `sys.databases` | System view listing databases visible to the current login. |
+| `sys.server_principals` | System view listing server-level logins and principals. |
+
 
 Use database-specific metadata queries after selecting a database and confirming that the login can access it.
 
@@ -74,10 +128,19 @@ The xp_cmdshell feature can execute operating-system commands from SQL Server, b
 Check its configured state:
 
 ~~~sql
+-- Run a read-only query to inspect SQL Server information.
 SELECT name, value, value_in_use
 FROM sys.configurations
 WHERE name = 'xp_cmdshell';
 ~~~
+
+**Query breakdown**
+
+| Part | Meaning |
+|---|---|
+| `SELECT` | Requests the values or rows named after it. |
+| `sys.configurations` | System view listing SQL Server configuration options. |
+
 
 Whether it can be used depends on server configuration and the caller's permissions or proxy configuration. If it is enabled, establish which Windows identity actually executes the child process; it may not be the SQL login name.
 
