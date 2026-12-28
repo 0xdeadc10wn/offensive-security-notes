@@ -57,7 +57,7 @@ Anonymous RootDSE query, if permitted:
 
 ~~~bash
 # Query LDAP for the requested directory information.
-ldapsearch -x -H ldap://__DC_IP__ -s base namingContexts defaultNamingContext rootDomainNamingContext dnsHostName
+ldapsearch -x -H ldap://__DC_IP__ -b '' -s base '(objectClass=*)' namingContexts defaultNamingContext rootDomainNamingContext dnsHostName
 ~~~
 
 **Command breakdown**
@@ -68,8 +68,11 @@ ldapsearch -x -H ldap://__DC_IP__ -s base namingContexts defaultNamingContext ro
 | `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
 | `-x` | Flag/option | For ldapsearch, uses simple authentication instead of SASL. |
 | `-H` | Flag/option | For ldapsearch, sets the LDAP server URI. |
+| `-b` | Flag/option | For ldapsearch, sets the starting point for the search. |
+| `''` | Argument/value | An empty search base selects the RootDSE entry, which has no DN. |
 | `-s` | Flag/option | For ldapsearch, sets the search scope. |
-| `base` | Argument/value | Limits the RootDSE query to the base entry itself. |
+| `base` | Argument/value | Limits the RootDSE query to that single entry. |
+| `(objectClass=*)` | LDAP filter | Matches the RootDSE entry. |
 | `namingContexts` | LDAP attribute | Lists naming contexts supported by the directory server. |
 | `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
 | `defaultNamingContext` | Argument / query value | LDAP attribute that identifies the main domain naming context. |
@@ -172,7 +175,7 @@ After identifying the base DN:
 
 ~~~bash
 # Query LDAP for the requested directory information.
-ldapsearch -x -H ldap://__DC_IP__ -b '__DOMAIN_DN__' '(objectClass=domain)' dn
+ldapsearch -x -H ldap://__DC_IP__ -b '__DOMAIN_DN__' '(objectClass=domainDNS)' dn
 ~~~
 
 **Command breakdown**
@@ -186,7 +189,7 @@ ldapsearch -x -H ldap://__DC_IP__ -b '__DOMAIN_DN__' '(objectClass=domain)' dn
 | `-b` | Flag/option | For ldapsearch, sets the starting LDAP distinguished name for the search. |
 | `__DOMAIN_DN__` | Placeholder | Replace with the domain's LDAP name, such as DC=corp,DC=example,DC=local. |
 | `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
-| `(objectClass=domain)` | Argument / query value | LDAP filter that selects entries whose objectClass value is domain. |
+| `(objectClass=domainDNS)` | LDAP filter | Selects the Active Directory domain object, whose objectClass includes domainDNS. |
 | `dn` | Argument / query value | LDAP attribute that requests the distinguished name of each matching entry. |
 
 
