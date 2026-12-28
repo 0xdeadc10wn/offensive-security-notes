@@ -69,8 +69,9 @@ net localgroup administrators
 | Part | Type | Meaning |
 |---|---|---|
 | `whoami` | Command/tool | Displays the identity of the current Windows user. |
-| `/priv` | Flag/option | whoami: displays privileges in the current access token. |
-| `/groups` | Flag/option | whoami: displays the current user's group memberships. |
+| `/priv` | Flag/option | Displays privileges in the current access token. |
+| `/groups` | Flag/option | Displays the current user's group memberships. |
+| `net localgroup administrators` | Command | Lists accounts and groups in the local Administrators group. |
 
 
 Pay attention to privileges such as:
