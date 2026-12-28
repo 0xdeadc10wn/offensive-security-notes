@@ -29,6 +29,7 @@ systeminfo
 | `/all` | Flag/option | whoami: displays the full current identity and token information. |
 | `hostname` | Command/tool | Displays the computer's hostname. |
 | `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
+| `net localgroup administrators` | Command | Lists the accounts and groups in the local Administrators group. |
 
 
 PowerShell:
@@ -59,7 +60,7 @@ REM Display information about the current Windows identity.
 whoami /priv
 REM Display information about the current Windows identity.
 whoami /groups
-REM Run this command for the check described in this section.
+REM List the members of the local Administrators group.
 net localgroup administrators
 ~~~
 
@@ -88,7 +89,7 @@ A privilege being listed does not automatically mean it is enabled or exploitabl
 Inventory services and their execution identities:
 
 ~~~cmd
-REM Query the selected Windows service.
+REM List all Windows services, including stopped services.
 sc.exe query state= all
 REM List Windows service details, including path and run-as account.
 wmic service get name,displayname,pathname,startname,startmode
@@ -100,6 +101,7 @@ wmic service get name,displayname,pathname,startname,startmode
 |---|---|---|
 | `sc.exe` | Command/tool | Queries or manages Windows services. |
 | `wmic` | Command/tool | Queries Windows management information. It is deprecated on current Windows releases. |
+| `state= all` | Argument/value | Tells sc.exe to display services in every state, including stopped services. |
 
 
 PowerShell alternative:
@@ -119,10 +121,10 @@ Get-CimInstance Win32_Service | Select-Object Name, State, StartName, PathName
 For a candidate service:
 
 ~~~cmd
-REM Query the selected Windows service.
-sc.exe qc SERVICE
-REM Query the selected Windows service.
-sc.exe sdshow SERVICE
+REM Show the configuration of the selected service.
+sc.exe qc __SERVICE_NAME__
+REM Show the security descriptor of the selected service.
+sc.exe sdshow __SERVICE_NAME__
 REM Display permissions on the selected file or directory.
 icacls "__FILE_PATH__"
 REM Display permissions on the selected file or directory.
@@ -135,7 +137,11 @@ icacls "C:\Path\To"
 |---|---|---|
 | `sc.exe` | Command/tool | Queries or manages Windows services. |
 | `icacls` | Command/tool | Displays or changes permissions on files and directories. |
+| `__SERVICE_NAME__` | Placeholder | Replace with the service name, not its display name. |
 | `__FILE_PATH__` | Placeholder | Full path to the file. |
+| `__DIRECTORY_PATH__` | Placeholder | Full path to the directory containing the file or service executable. |
+| `qc` | sc.exe option | Displays service configuration, including the binary path and start account. |
+| `sdshow` | sc.exe option | Displays the service security descriptor, which controls who can access or modify the service. |
 
 
 Investigate:
@@ -167,7 +173,7 @@ schtasks /query /fo LIST /v
 | `schtasks` | Command/tool | Queries or manages scheduled tasks. |
 | `/query` | Flag/option | Queries information rather than changing the target setting. |
 | `/fo` | Flag/option | schtasks: sets the output format. |
-| `/v` | Flag/option | curl: in some clients enables verbose output. |
+| `/v` | Flag/option | For schtasks, displays detailed information about each scheduled task. |
 
 
 PowerShell:
@@ -201,7 +207,7 @@ A task configured to run as SYSTEM is not automatically an escalation path.
 ~~~cmd
 REM Display permissions on the selected file or directory.
 icacls "__FILE_PATH__"
-REM Display permissions on the selected file or directory.
+REM Display permissions on the selected directory.
 icacls "__DIRECTORY_PATH__"
 REM Check the selected object's effective access permissions.
 accesschk.exe -uws "__DIRECTORY_PATH__"
@@ -215,7 +221,11 @@ accesschk.exe -uws "__DIRECTORY_PATH__"
 | `__FILE_PATH__` | Placeholder | Full path to the file. |
 | `__DIRECTORY_PATH__` | Placeholder | Full path to the directory. |
 | `accesschk.exe` | Command/tool | Sysinternals tool that checks effective permissions on Windows objects. |
-| `-uws` | Flag/option | AccessChk: checks write access and searches subdirectories; confirm exact options with the tool's help. |
+| `-u` | Flag | AccessChk: hides errors while it checks objects. |
+| `-w` | Flag | AccessChk: shows only objects where write access is present. |
+| `-s` | Flag | AccessChk: searches through subdirectories. |
+
+The combined option `-uws` applies all three options.
 
 
 AccessChk is a Sysinternals tool and may not be installed. Check the tool's official documentation and use only a trusted copy in an authorised lab.
@@ -238,7 +248,7 @@ reg query HKCU\Software\Policies\Microsoft\Windows\Installer /v AlwaysInstallEle
 | Part | Type | Meaning |
 |---|---|---|
 | `reg` | Command/tool | Queries or changes the Windows registry. |
-| `/v` | Flag/option | curl: in some clients enables verbose output. |
+| `/v` | Flag/option | For reg query, specifies the registry value name to display. |
 
 
 Both values must be enabled for the classic AlwaysInstallElevated condition to apply. A single enabled value is insufficient.
