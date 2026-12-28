@@ -2,10 +2,9 @@
 
 ## Objective
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
-
-
 Assess how domain credentials are accepted, identify weak password practices and understand where NTLM/Kerberos authentication can be abused. All authentication testing must stay within the authorised scope and respect account lockout policy.
+
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
 
 ## 1. Understand the account and domain policy first
 
