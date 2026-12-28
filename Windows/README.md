@@ -2,7 +2,7 @@
 
 A workflow for approaching an unfamiliar standalone Windows host during an authorised penetration test or OSCP-style lab.
 
-This is the starting page. Use the linked service guides and technique notes for detailed commands. Active Directory domain attacks are documented separately in [Active Directory](../Active-Directory/README.md).
+This is the starting page. Use the linked service guides and technique notes for detailed commands. Command examples use the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md), which explains placeholders, comments and command breakdowns. Active Directory domain attacks are documented separately in [Active Directory](../Active-Directory/README.md).
 
 ## The workflow
 
