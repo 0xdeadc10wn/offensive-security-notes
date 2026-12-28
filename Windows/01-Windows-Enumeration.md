@@ -11,19 +11,13 @@ Build an accurate picture of an unfamiliar Windows target before attempting acce
 From Kali/Linux:
 
 ~~~bash
-# All TCP ports; useful as a discovery pass
-# Scan the target ports and identify the services exposed.
-# Identify the services exposed on the selected target ports.
+# Discover all TCP ports on the target
 nmap -Pn -p- -T4 __TARGET_IP__ -oN tcp-all-ports.txt
 
-# Follow up with service detection and default scripts on discovered ports
-# Scan the target ports and identify the services exposed.
-# Identify the services exposed on the selected target ports.
+# Check the services and versions on the ports found above
 nmap -Pn -sC -sV -p __PORT_LIST__ __TARGET_IP__ -oN tcp-services.txt
 
-# UDP is separate from TCP; begin with a scoped/common-port pass
-# Run this command for the check described in this section.
-# Run this command for the check described in this section.
+# Check a sample of commonly used UDP ports
 sudo nmap -Pn -sU --top-ports 100 __TARGET_IP__ -oN udp-common.txt
 ~~~
 
@@ -32,30 +26,20 @@ sudo nmap -Pn -sU --top-ports 100 __TARGET_IP__ -oN udp-common.txt
 | Part | Type | Meaning |
 |---|---|---|
 | `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
-| `-p` | Flag/option | Nmap: selects the ports to scan. |
-| `__PORT_LIST__` | Placeholder | Comma-separated list of port numbers. |
-| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `sudo` | Command | Runs the scan with elevated local permissions. This is commonly needed for UDP scans. |
+| `__TARGET_IP__` | Placeholder | Replace with the IP address of the target machine. |
+| `-Pn` | Flag | Skips host discovery and scans the target as if it is online. |
+| `-p-` | Flag | Scans all TCP ports from 1 to 65535. |
+| `-p __PORT_LIST__` | Flag + placeholder | Scans only the comma-separated ports found in the first scan. |
+| `__PORT_LIST__` | Placeholder | Replace with the discovered ports, for example `21,80,445`. |
+| `-T4` | Flag | Uses a faster timing profile. Reduce it if the target or VPN is unstable. |
+| `-oN` | Flag | Saves the results in normal text format to the file that follows it. |
+| `-sC` | Flag | Runs Nmap's default discovery scripts against the selected ports. |
+| `-sV` | Flag | Attempts to identify the service and its version. |
+| `-sU` | Flag | Scans UDP ports instead of TCP ports. |
+| `--top-ports 100` | Flag + value | Scans the 100 most commonly used UDP ports. This is a starting point, not a complete UDP scan. |
 
-
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
-| `-p` | Flag/option | Nmap: selects the ports to scan. |
-| `-T4` | Flag/option | Nmap: uses a faster timing profile; may be less reliable on slow or unstable networks. |
-| `-oN` | Flag/option | Nmap: saves results in normal text output format. |
-| `__PORT_LIST__` | Placeholder | Comma-separated list of port numbers. |
-| `-sC` | Flag/option | Nmap: runs the default set of discovery scripts. |
-| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
-| `-sU` | Flag/option | Nmap: scans UDP ports. |
-
-
-If the target drops probes or the VPN is unreliable, reduce timing, retry with a slower scan and verify ambiguous results. A port marked open|filtered on UDP is not proof that a service is running.
+If the target drops probes or the VPN is unreliable, reduce timing, retry with a slower scan and verify ambiguous results. A UDP port marked open|filtered is not proof that a service is running.
 
 ## 2. Windows-oriented port reference
 
@@ -81,8 +65,7 @@ Ports are conventions, not guarantees. Services can run on non-standard ports.
 Do not rely only on a port number. Use version detection, protocol-specific probes and application responses.
 
 ~~~bash
-# Scan the target ports and identify the services exposed.
-# Identify the services exposed on the selected target ports.
+# Run default discovery scripts and detect versions on the selected ports
 nmap -Pn -sV -sC -p 21,80,135,139,443,445,1433,3389,5985,5986 __TARGET_IP__
 ~~~
 
@@ -90,24 +73,13 @@ nmap -Pn -sV -sC -p 21,80,135,139,443,445,1433,3389,5985,5986 __TARGET_IP__
 
 | Part | Type | Meaning |
 |---|---|---|
-| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
-| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
-| `-p` | Flag/option | Nmap: selects the ports to scan. |
-
-
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
-| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
-| `-sC` | Flag/option | Nmap: runs the default set of discovery scripts. |
-| `-p` | Flag/option | Nmap: selects the ports to scan. |
-
+| `nmap` | Command/tool | Scans the target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | Replace with the target machine's IP address. |
+| `-Pn` | Flag | Skips host discovery and treats the target as online. |
+| `-sV` | Flag | Attempts to identify service names and versions. |
+| `-sC` | Flag | Runs Nmap's default discovery scripts. |
+| `-p` | Flag | Selects the ports to scan. |
+| `21,80,135,139,443,445,1433,3389,5985,5986` | Port list | Common FTP, web, RPC, SMB, MSSQL, RDP and WinRM ports. |
 
 For web services, collect the title, headers, redirects, technologies and content paths. For SMB, check dialects, signing and share access. For MSSQL, use SQL-specific Nmap scripts.
 
@@ -120,31 +92,25 @@ Do not label a host a Domain Controller from one port alone. Confirm through DNS
 From Kali/Linux:
 
 ~~~bash
-# Run this command for the check described in this section.
-# Run this command for the check described in this section.
-dig @__TARGET_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
-# Run this command for the check described in this section.
-# Run this command for the check described in this section.
-dig @__TARGET_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
+# Ask the Domain Controller's DNS service for LDAP service records
+dig @__DC_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+
+# Ask the Domain Controller's DNS service for Kerberos service records
+dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 ~~~
 
 **Command breakdown**
 
 | Part | Type | Meaning |
 |---|---|---|
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
+| `dig` | Command/tool | Sends a DNS query and displays the response. |
+| `@__DC_IP__` | DNS server + placeholder | The `@` selects the DNS server to ask. Replace the placeholder with the Domain Controller's IP address. |
+| `_ldap._tcp.dc._msdcs` | Fixed DNS syntax | Identifies the LDAP service record used to locate Domain Controllers. |
+| `_kerberos._tcp` | Fixed DNS syntax | Identifies the Kerberos-over-TCP service record. |
+| `__DOMAIN_FQDN__` | Placeholder | Replace with the full DNS domain name, such as `corp.example.local`. |
+| `SRV` | Record type | Requests a service record, which can return the service host and port. |
 
-
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
-
-
-Only use a discovered or otherwise justified domain name.
+These records can help identify the hostnames providing LDAP and Kerberos. Confirm the returned hostnames and IP addresses. Only use a discovered or otherwise justified domain name.
 
 ## 5. Build a service investigation plan
 
