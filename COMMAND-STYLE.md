@@ -37,6 +37,16 @@ dig @192.0.2.10 _ldap._tcp.dc._msdcs.corp.example.local SRV
 
 Here, the IP and domain are example values. The DNS service-record name and SRV record type are fixed command syntax.
 
+**Example command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `dig` | Command/tool | Sends a DNS query and displays the response. |
+| `@192.0.2.10` | Server value | Tells dig to send the query to this DNS server. The address is an example and must be replaced with the DNS server you intend to query. |
+| `_ldap._tcp.dc._msdcs.corp.example.local` | DNS query name | Names the LDAP service record for the example domain. Replace the domain portion with the domain you are assessing. |
+| `SRV` | Record type | Requests a DNS service record, which can return the service host and port. |
+
+
 ## 2. How to identify command parts
 
 | Label | Meaning |
