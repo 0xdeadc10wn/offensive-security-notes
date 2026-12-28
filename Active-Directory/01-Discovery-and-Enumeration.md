@@ -2,6 +2,9 @@
 
 ## Objective
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
+
+
 Identify the domain structure and enumerate directory objects, relationships and exposed services. Start with unauthenticated information where available, then repeat with valid domain credentials because authenticated users can usually see more directory data.
 
 ## 1. Discover likely Domain Controllers
@@ -9,15 +12,40 @@ Identify the domain structure and enumerate directory objects, relationships and
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -sV -p53,88,135,139,389,445,464,636,3268,3269 TARGET
+# Scan selected ports and identify the services exposed by the target.
+nmap -Pn -sV -p53,88,135,139,389,445,464,636,3268,3269 __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Skips host discovery and scans the target as if it is online. |
+| `-sV` | Flag/option | Attempts to identify the service and its version. |
+
 
 If the domain name is known, query its service records:
 
 ~~~bash
-dig @DC_IP _ldap._tcp.dc._msdcs.DOMAIN SRV
-dig @DC_IP _kerberos._tcp.DOMAIN SRV
+# Ask DNS for the specified domain service record.
+dig @__DC_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+# Ask DNS for the specified domain service record.
+dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `dig` | Command/tool | Sends a DNS query and displays the DNS response. |
+| `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
+| `SRV` | Argument / query value | DNS record type used to request service records, which can identify a service host and port. |
+| `_ldap._tcp.dc._msdcs` | Fixed syntax | Fixed DNS service-record name used to locate LDAP on Domain Controllers. |
+| `_kerberos._tcp` | Fixed syntax | Fixed DNS service-record name used to locate Kerberos over TCP. |
+
 
 These records can identify directory and Kerberos services. Confirm the discovered hostnames and IP addresses.
 
@@ -26,8 +54,25 @@ These records can identify directory and Kerberos services. Confirm the discover
 Anonymous RootDSE query, if permitted:
 
 ~~~bash
-ldapsearch -x -H ldap://DC_IP -s base namingcontexts defaultNamingContext rootDomainNamingContext dnsHostName
+# Query LDAP for the requested directory information.
+ldapsearch -x -H ldap://__DC_IP__ -s base namingcontexts defaultNamingContext rootDomainNamingContext dnsHostName
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `ldapsearch` | Command/tool | Sends a search request to an LDAP directory. |
+| `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
+| `-x` | Flag/option | For ldapsearch, uses simple authentication instead of SASL. |
+| `-H` | Flag/option | For ldapsearch, sets the LDAP server URI. |
+| `-s` | Flag/option | For ldapsearch, sets the search scope; base means query only the base entry. |
+| `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
+| `defaultNamingContext` | Argument / query value | LDAP attribute that identifies the main domain naming context. |
+| `rootDomainNamingContext` | Argument / query value | LDAP attribute that identifies the forest root domain naming context. |
+| `dnsHostName` | Argument / query value | LDAP attribute that returns the server's DNS hostname. |
+| `dn` | Argument / query value | LDAP attribute that requests the distinguished name of each matching entry. |
+
 
 The default naming context helps build the LDAP base DN. For example, a DNS domain example.local commonly maps to DC=example,DC=local. Confirm the actual value returned; do not guess the DN.
 
@@ -36,30 +81,75 @@ The default naming context helps build the LDAP base DN. For example, a DNS doma
 On a domain-joined Windows host:
 
 ~~~cmd
+REM Display Windows system information.
 systeminfo | findstr /B /C:"Domain"
+REM Run this command as part of the enumeration or access check described in this section.
 echo %USERDOMAIN%
+REM Run this command as part of the enumeration or access check described in this section.
 echo %LOGONSERVER%
+REM Display information about the current Windows identity.
 whoami /upn
-nltest /dsgetdc:DOMAIN
-nltest /dclist:DOMAIN
+REM Query domain or Domain Controller information.
+nltest /dsgetdc:__DOMAIN_FQDN__
+REM Query domain or Domain Controller information.
+nltest /dclist:__DOMAIN_FQDN__
+REM List the requested domain users or groups.
 net user /domain
+REM List the requested domain users or groups.
 net group /domain
+REM List the requested domain users or groups.
 net group "Domain Admins" /domain
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
+| `/B` | Flag/option | For findstr, matches text at the beginning of a line. |
+| `whoami` | Command/tool | Displays the identity of the current Windows user. |
+| `/upn` | Flag/option | For whoami, displays the current user's User Principal Name. |
+| `nltest` | Command/tool | Windows command used to query domain and Domain Controller information. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
+| `/dsgetdc:` | Flag/option | For nltest, requests information about a Domain Controller for the named domain. |
+| `/dclist:` | Flag/option | For nltest, lists Domain Controllers known for the named domain. |
+| `net` | Command/tool | Windows command used to query or manage users, groups and account policy. |
+| `/domain` | Flag/option | For the net command, requests domain account information instead of local computer information. |
+
 
 Some commands require a suitable domain context or may be restricted. An error is not proof that the object does not exist.
 
 PowerShell with the ActiveDirectory module (RSAT):
 
 ~~~powershell
+# Display domain information.
 Get-ADDomain
+# Display forest information.
 Get-ADForest
+# List or query Domain Controllers.
 Get-ADDomainController -Filter *
+# Query the selected type of Active Directory object.
 Get-ADUser -Filter * -Properties Enabled,MemberOf,ServicePrincipalName
+# Query the selected type of Active Directory object.
 Get-ADComputer -Filter * -Properties OperatingSystem,LastLogonDate
+# Query the selected type of Active Directory object.
 Get-ADGroup -Filter *
+# Query the selected type of Active Directory object.
 Get-ADOrganizationalUnit -Filter *
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-ADDomain` | Command/tool | PowerShell cmdlet that displays information about an AD domain. |
+| `Get-ADForest` | Command/tool | PowerShell cmdlet that displays information about an AD forest. |
+| `Get-ADDomainController` | Command/tool | PowerShell cmdlet that finds Domain Controllers. |
+| `Get-ADUser` | Command/tool | PowerShell cmdlet that queries AD user objects. |
+| `Get-ADComputer` | Command/tool | PowerShell cmdlet that queries AD computer objects. |
+| `Get-ADGroup` | Command/tool | PowerShell cmdlet that queries AD group objects. |
+| `Get-ADOrganizationalUnit` | Command/tool | PowerShell cmdlet that queries AD Organizational Units. |
+
 
 The module may not be installed on the target or attack host. Use LDAP or approved collection tooling where it is unavailable.
 
@@ -68,8 +158,23 @@ The module may not be installed on the target or attack host. Use LDAP or approv
 After identifying the base DN:
 
 ~~~bash
-ldapsearch -x -H ldap://DC_IP -b 'DC=example,DC=local' '(objectClass=domain)' dn
+# Query LDAP for the requested directory information.
+ldapsearch -x -H ldap://__DC_IP__ -b 'DC=example,DC=local' '(objectClass=domain)' dn
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `ldapsearch` | Command/tool | Sends a search request to an LDAP directory. |
+| `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
+| `-x` | Flag/option | For ldapsearch, uses simple authentication instead of SASL. |
+| `-H` | Flag/option | For ldapsearch, sets the LDAP server URI. |
+| `-b` | Flag/option | For ldapsearch, sets the starting LDAP distinguished name for the search. |
+| `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
+| `(objectClass=domain)` | Argument / query value | LDAP filter that selects entries whose objectClass value is domain. |
+| `dn` | Argument / query value | LDAP attribute that requests the distinguished name of each matching entry. |
+
 
 Authenticated LDAP queries can use a permitted account. Avoid placing passwords in command history; use the client's interactive bind or protected credential option.
 
@@ -83,11 +188,33 @@ Useful object attributes to understand:
 ## 5. SMB and RPC as directory clues
 
 ~~~bash
-nxc smb DC_IP
-nxc smb DC_IP -u USER -p 'PASSWORD' --shares
-enum4linux-ng -A DC_IP
-rpcclient -U 'DOMAIN/USER' DC_IP
+# Check SMB information or access on the target.
+nxc smb __DC_IP__
+# Check SMB information or access on the target.
+nxc smb __DC_IP__ -u __USERNAME__ -p '__PASSWORD__' --shares
+# Collect SMB, NetBIOS and RPC information from the target.
+enum4linux-ng -A __DC_IP__
+# Connect to the target's RPC service using the supplied account.
+rpcclient -U '__DOMAIN_FQDN__/__USERNAME__' __DC_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
+| `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
+| `-u` | Flag/option | For NetExec, supplies the username. |
+| `-p` | Flag/option | For NetExec, supplies the account password. |
+| `--shares` | Flag/option | For NetExec, requests SMB share enumeration. |
+| `enum4linux-ng` | Command/tool | Collects information from SMB, NetBIOS and RPC services. |
+| `-A` | Flag/option | For enum4linux-ng, runs its broader enumeration option set. |
+| `rpcclient` | Command/tool | Connects to a server's MS-RPC services. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
+| `-U` | Flag/option | For rpcclient, supplies the user/account name. |
+
 
 Use anonymous enumeration only if allowed. With rpcclient, commands such as querydominfo, enumdomusers and enumdomgroups may be available depending on permissions.
 
@@ -98,8 +225,17 @@ BloodHound represents AD objects as nodes and permissions or relationships as ed
 A common SharpHound collection approach in an authorised Windows lab is:
 
 ~~~powershell
+# Collect the selected Active Directory data for BloodHound.
 .\SharpHound.exe -c Default
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `-c` | Flag/option | For SharpHound, selects the data collection method. |
+| `Default` | Argument / query value | SharpHound's default collection set for the version being used. |
+
 
 Collection options vary by SharpHound version. Read that version's help and scope the collection appropriately. Do not assume a collection includes every edge type.
 

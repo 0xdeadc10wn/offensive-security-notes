@@ -2,6 +2,9 @@
 
 ## Objective
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
+
+
 Identify a verifiable path from the current domain identity to a more privileged domain principal. In AD, the path often depends on relationships between users, groups, computers, OUs, GPOs, service accounts and trust boundaries.
 
 Do not treat a single suspicious attribute as proof of compromise. Validate every permission and prerequisite.

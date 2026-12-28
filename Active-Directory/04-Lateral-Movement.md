@@ -2,6 +2,9 @@
 
 ## Objective
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
+
+
 Understand whether an identity or credential obtained on one system grants authorised access to another system. Lateral movement is not simply trying the same password everywhere; it requires a reason to believe the identity has access to the destination and service.
 
 ## 1. Build a movement hypothesis
@@ -33,26 +36,69 @@ A reachable port does not establish authorisation. Authentication, group members
 With known authorised credentials:
 
 ~~~bash
-nxc smb TARGET -u USER -p 'PASSWORD'
-nxc smb TARGET -u USER -p 'PASSWORD' --shares
+# Check SMB information or access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+# Check SMB information or access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__' --shares
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
+| `-u` | Flag/option | For NetExec, supplies the username. |
+| `-p` | Flag/option | For NetExec, supplies the account password. |
+| `--shares` | Flag/option | For NetExec, requests SMB share enumeration. |
+
 
 Review whether the tool reports administrative access and what evidence supports that conclusion. Do not assume ordinary share access means local administrator.
 
 ## 4. WinRM
 
 ~~~bash
-nxc winrm TARGET -u USER -p 'PASSWORD'
-evil-winrm -i TARGET -u USER -p 'PASSWORD'
+# Check whether the supplied account can authenticate to WinRM.
+nxc winrm __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+# Request a remote PowerShell session over WinRM.
+evil-winrm -i __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
+| `-u` | Flag/option | For NetExec, supplies the username. |
+| `-p` | Flag/option | For NetExec, supplies the account password. |
+| `evil-winrm` | Command/tool | Connects to a Windows host over WinRM and opens a remote PowerShell session. |
+| `-i` | Flag/option | For Evil-WinRM, sets the target IP address or hostname. |
+
 
 A valid password may still be denied remote PowerShell access if the account lacks the required rights or the service is not configured for it.
 
 ## 5. RDP
 
 ~~~bash
-xfreerdp /v:TARGET /u:USER /cert:ignore
+# Start an RDP connection to the target.
+xfreerdp /v:__TARGET_IP__ /u:__USERNAME__ /cert:ignore
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `xfreerdp` | Command/tool | FreeRDP client used to connect to a Windows host over RDP. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `/v:` | Flag/option | For FreeRDP, sets the RDP destination host. |
+| `/u:` | Flag/option | For FreeRDP, sets the username. |
+
 
 Supply the password interactively where possible. Verify that the account has the required remote interactive logon rights and is not blocked by policy.
 

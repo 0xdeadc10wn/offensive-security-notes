@@ -1,61 +1,34 @@
 # Active Directory Methodology
 
-A workflow for discovering, enumerating and assessing an Active Directory environment in an authorised lab or engagement.
+Practical Active Directory enumeration and attack-path notes for authorised labs and assessments. The goal is to identify useful information, test access carefully and follow evidence-backed paths rather than memorise directory theory.
 
-Active Directory centralises identities, computers, groups, policies, services and trust relationships. Domain assessment differs from standalone Windows local privilege escalation: useful relationships often span many objects and hosts.
+## Start with the workflow
 
-## The workflow
+1. [01 - Discovery and enumeration](./01-Discovery-and-Enumeration.md): identify the domain and Domain Controller, query LDAP, enumerate SMB/RPC and collect BloodHound data.
+2. [02 - Kerberos](./02-Kerberos.md): identify SPNs, assess Kerberoasting and check for AS-REP roasting.
+3. [03 - Authentication assessment](./03-Authentication-Attacks.md): validate known credentials and understand password-spraying and relay conditions.
+4. [04 - Lateral movement](./04-Lateral-Movement.md): check whether an account can access another in-scope machine.
+5. [05 - Domain privilege escalation](./05-Domain-Privilege-Escalation.md): verify ACL, group, GPO, delegation, replication and certificate-based paths.
 
-1. **Identify the domain environment:** Discover likely Domain Controllers, domain names, DNS and directory services.
-2. **Enumerate directory objects:** Users, groups, computers, OUs, SPNs, policies, trusts and delegated permissions.
-3. **Understand authentication:** Kerberos, NTLM, pre-authentication, service tickets and password policy.
-4. **Validate credentials:** Check the correct account context and permitted services without causing lockouts.
-5. **Analyse relationships:** Group membership, ACLs, delegation, GPO rights and attack paths.
-6. **Move laterally only when justified:** Confirm credentials, administrative rights and network access for the destination.
-7. **Assess domain privilege escalation:** Identify a concrete path to a more privileged principal and verify every prerequisite.
+## Command format
 
-## Domain indicators
+All command examples follow the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md). Values such as `__DC_IP__` and `__DOMAIN_FQDN__` are placeholders that must be replaced. Command blocks include comments, and the breakdown below each block identifies flags, fixed syntax and values.
 
-| Port | Service | Why it matters |
-|---:|---|---|
-| 53 | DNS | Domain and service discovery |
-| 88 | Kerberos | Domain authentication |
-| 135 | RPC endpoint mapper | Remote management and directory-related RPC |
-| 139 / 445 | NetBIOS / SMB | Shares, authentication and remote administration |
-| 389 / 636 | LDAP / LDAPS | Directory queries |
-| 464 | Kerberos password change | Kerberos-related password operations |
-| 3268 / 3269 | Global Catalog | Forest-wide directory search |
-| 5985 / 5986 | WinRM | Remote PowerShell management |
+## Working rules
 
-A port alone does not prove the host is a Domain Controller. Confirm with DNS SRV records, LDAP naming contexts, domain metadata and host information.
+- Start with the services actually exposed by the scan.
+- Separate unauthenticated checks from authenticated enumeration.
+- Confirm the domain name and LDAP base DN instead of guessing.
+- Validate credentials carefully and respect account lockout policy.
+- Treat BloodHound paths and tool output as leads that need verification.
+- Keep credentials, hashes, tokens and lab flags out of public notes.
+- Record evidence, command output and the next question to investigate.
 
-## Detailed guides
+## Useful references
 
-- [01 - Domain discovery and enumeration](./01-Discovery-and-Enumeration.md)
-- [02 - Kerberos](./02-Kerberos.md)
-- [03 - Authentication attacks and credential validation](./03-Authentication-Attacks.md)
-- [04 - Lateral movement](./04-Lateral-Movement.md)
-- [05 - Domain privilege escalation and attack paths](./05-Domain-Privilege-Escalation.md)
-
-## Important distinctions
-
-- A domain user is not automatically a local administrator on domain computers.
-- A successful LDAP bind does not imply write permissions.
-- A discovered SPN is not itself a vulnerability.
-- A Kerberoastable account is not automatically crackable.
-- A BloodHound edge is a relationship to investigate, not proof that the complete path is currently exploitable.
-- A local administrator on one workstation is not automatically a Domain Admin.
-- A valid credential may be restricted by logon rights, network controls or account policy.
-
-## Documentation and scope
-
-Record the domain, Domain Controller, collection method, account context, object relationships and evidence supporting each conclusion. Avoid collecting more directory data than the authorised scope requires.
-
-Never publish domain passwords, hashes, Kerberos tickets, private keys, VPN configuration or machine flags.
-
-## References
-
-- [HTB Academy - Active Directory LDAP](https://academy.hackthebox.com/course/preview/active-directory-ldap)
 - [HTB Academy - Active Directory Enumeration & Attacks](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks/introduction-to-active-directory-enumeration--attacks)
+- [HTB Academy - Active Directory LDAP](https://academy.hackthebox.com/course/preview/active-directory-ldap)
 - [HTB Academy - Active Directory BloodHound](https://academy.hackthebox.com/course/preview/active-directory-bloodhound)
-- [Microsoft - Active Directory Domain Services](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview)
+- [Impacket](https://github.com/fortra/impacket)
+- [NetExec](https://www.netexec.wiki/)
+- [BloodHound](https://github.com/SpecterOps/BloodHound)

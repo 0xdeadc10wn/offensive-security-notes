@@ -2,6 +2,9 @@
 
 ## Objective
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
+
+
 Assess how domain credentials are accepted, identify weak password practices and understand where NTLM/Kerberos authentication can be abused. All authentication testing must stay within the authorised scope and respect account lockout policy.
 
 ## 1. Understand the account and domain policy first
@@ -17,14 +20,32 @@ Before testing passwords, identify:
 On a domain-joined Windows host:
 
 ~~~cmd
+REM Display the domain account password and lockout policy.
 net accounts /domain
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `net` | Command/tool | Windows command used to query or manage users, groups and account policy. |
+| `/domain` | Flag/option | For the net command, requests domain account information instead of local computer information. |
+
 
 With the ActiveDirectory PowerShell module:
 
 ~~~powershell
+# Display the domain's default password and lockout policy.
 Get-ADDefaultDomainPasswordPolicy
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-ADDefaultDomainPasswordPolicy` | Command/tool | PowerShell cmdlet that reads the domain's default password and lockout policy. |
+| `Default` | Argument / query value | SharpHound's default collection set for the version being used. |
+
 
 Do not guess a lockout threshold. If policy cannot be established, avoid multi-account password testing.
 
@@ -35,10 +56,25 @@ Test a known credential against the service where it was discovered first. If fu
 Examples with NetExec:
 
 ~~~bash
-nxc smb TARGET -u USER -p 'PASSWORD'
-nxc winrm TARGET -u USER -p 'PASSWORD'
-nxc mssql TARGET -u USER -p 'PASSWORD'
+# Check SMB information or access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+# Check whether the supplied account can authenticate to WinRM.
+nxc winrm __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+# Check whether the supplied account can authenticate to MSSQL.
+nxc mssql __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
+| `-u` | Flag/option | For NetExec, supplies the username. |
+| `-p` | Flag/option | For NetExec, supplies the account password. |
+
 
 Exact protocol support and options depend on the installed NetExec version. Use nxc --help and protocol-specific help.
 
