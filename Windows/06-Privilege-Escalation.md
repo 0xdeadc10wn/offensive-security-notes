@@ -69,7 +69,6 @@ net localgroup administrators
 | `/priv` | Flag/option | Displays privileges in the current access token. |
 | `/groups` | Flag/option | Displays the current user's group memberships. |
 | `net localgroup administrators` | Command | Lists accounts and groups in the local Administrators group. |
-| `net localgroup administrators` | Command | Lists accounts and groups in the local Administrators group. |
 
 
 Pay attention to privileges such as:
@@ -126,7 +125,7 @@ REM Show the security descriptor of the selected service.
 sc.exe sdshow __SERVICE_NAME__
 REM Display permissions on the selected file or directory.
 icacls "__FILE_PATH__"
-REM Display permissions on the selected file or directory.
+REM Display permissions on the selected directory.
 icacls "__DIRECTORY_PATH__"
 ~~~
 
