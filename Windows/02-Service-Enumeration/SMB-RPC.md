@@ -145,7 +145,7 @@ nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
 | `__TARGET_IP__` | Placeholder | IP address of the target machine. |
 | `__USERNAME__` | Placeholder | Account name to use. |
 | `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
-| `-u` | Flag/option | ffuf: sets the request URL. |
+| `-u` | Flag/option | NetExec: supplies the username. |
 | `-p` | Flag/option | NetExec: supplies the account password. |
 | `--shares` | Flag/option | NetExec: requests SMB share enumeration. |
 | `--users` | Flag/option | NetExec: requests user enumeration if the server permits it. |
