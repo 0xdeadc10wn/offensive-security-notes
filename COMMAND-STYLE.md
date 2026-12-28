@@ -12,6 +12,7 @@ Every value that the reader must supply is written between double underscores.
 | `__DC_IP__` | IP address of the Domain Controller |
 | `__DOMAIN_FQDN__` | Full DNS domain name, for example `corp.example.local` |
 | `__DOMAIN_DN__` | LDAP domain name, for example `DC=corp,DC=example,DC=local` |
+| `__APP_DIRECTORY__` | Directory path of the application being inspected |
 | `__USERNAME__` | Account name being used |
 | `__PASSWORD__` | Account password, only where the example requires one |
 | `__USER_LIST_FILE__` | File containing usernames, one per line |
