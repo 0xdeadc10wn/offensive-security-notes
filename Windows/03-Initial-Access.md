@@ -4,6 +4,8 @@
 
 Turn a verified finding into a controlled foothold. Initial access may come from a vulnerable application, exposed functionality, weak authentication, accessible files or a valid remote-management account. Do not assume every Windows target requires a memory-corruption exploit.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Start from evidence
 
 Before selecting a technique, collect the exact service/application, version evidence, endpoint or exposed resource, authentication requirement, account context, OS/architecture where relevant, configuration prerequisites and network reachability. Keep confirmed observations separate from assumptions.
@@ -61,11 +63,25 @@ Do not claim command execution merely because a file was accepted or a marker ap
 After a command or shell is obtained, establish:
 
 ~~~cmd
+REM Display information about the current Windows identity.
 whoami
+REM Display the computer's hostname.
 hostname
+REM Display information about the current Windows identity.
 whoami /groups
+REM Display information about the current Windows identity.
 whoami /priv
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `whoami` | Command/tool | Displays the identity of the current Windows user. |
+| `hostname` | Command/tool | Displays the computer's hostname. |
+| `/groups` | Flag/option | whoami: displays the current user's group memberships. |
+| `/priv` | Flag/option | whoami: displays the privileges in the current access token. |
+
 
 Record the actual Windows identity, whether the session is local or domain-based, group membership, enabled privileges, whether the session is interactive, and which commands/filesystem paths are available.
 
