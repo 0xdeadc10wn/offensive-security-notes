@@ -16,7 +16,7 @@ Use the [Active Directory Attack Index](./ATTACK-INDEX.md) as the central checkl
 
 ## Command format
 
-All command examples follow the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md). Values such as __DC_IP__ and __DOMAIN_FQDN__ are placeholders that must be replaced.
+All command examples follow the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md). Values such as `__DC_IP__` and `__DOMAIN_FQDN__` are placeholders that must be replaced.
 
 For Windows-side tasks, the dedicated attack guides will provide both PowerShell and CMD.exe examples whenever both shells support the operation. Each command and important flag will be explained. If a native equivalent does not exist in one shell, the guide will say so and provide the closest practical alternative where useful.
 
