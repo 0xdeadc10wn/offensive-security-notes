@@ -50,11 +50,20 @@ These extensions do not imply that a file contains a secret. Prioritise files be
 The standard PSReadLine history path is under the current user's roaming profile:
 
 ~~~powershell
-# Run this command for the check described in this section.
+# Build the path to the current user's PowerShell history and read it if the file exists
 $history = Join-Path $env:APPDATA 'Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt'
-# Run this command for the check described in this section.
 if (Test-Path $history) { Get-Content $history }
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Join-Path` | PowerShell cmdlet | Combines path parts using the correct path separator. |
+| `$env:APPDATA` | Environment variable | Path to the current user's roaming AppData folder. |
+| `$history` | Variable | Stores the full path created by Join-Path. |
+| `Test-Path` | PowerShell cmdlet | Checks whether the history file exists. |
+| `Get-Content` | PowerShell cmdlet | Reads the contents of the history file. |
 
 Also inspect scripts referenced by history. A command may reveal a path or account while the actual secret is stored in a separate file or variable.
 
@@ -136,7 +145,7 @@ PowerShell example for listing likely configuration/script files under one appli
 
 ~~~powershell
 # List files and folders under the selected path.
-Get-ChildItem 'C:\ProgramData\Vendor' -File -Recurse -Force -ErrorAction SilentlyContinue |
+Get-ChildItem '__APP_DIRECTORY__' -File -Recurse -Force -ErrorAction SilentlyContinue |
   # Run this command for the check described in this section.
   Where-Object { $_.Extension -in '.config','.xml','.ini','.json','.ps1','.bat','.cmd','.txt','.bak','.old' } |
   # Run this command for the check described in this section.
