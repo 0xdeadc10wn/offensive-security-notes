@@ -4,7 +4,7 @@
 
 Turn a verified finding into a controlled foothold. Initial access may come from a vulnerable application, exposed functionality, weak authentication, accessible files or a valid remote-management account. Do not assume every Windows target requires a memory-corruption exploit.
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
 
 ## 1. Start from evidence
 
