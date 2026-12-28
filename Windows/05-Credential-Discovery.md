@@ -4,6 +4,8 @@
 
 Locate credentials that are exposed through application configuration, deployment artefacts, scripts, backups, logs or user-specific stores. Use context to guide the search; do not recursively search the entire filesystem as a first step.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Start with context
 
 Before searching, identify:
@@ -48,7 +50,9 @@ These extensions do not imply that a file contains a secret. Prioritise files be
 The standard PSReadLine history path is under the current user's roaming profile:
 
 ~~~powershell
+# Run this command for the check described in this section.
 $history = Join-Path $env:APPDATA 'Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt'
+# Run this command for the check described in this section.
 if (Test-Path $history) { Get-Content $history }
 ~~~
 
@@ -57,8 +61,16 @@ Also inspect scripts referenced by history. A command may reveal a path or accou
 ## 5. Saved credential metadata
 
 ~~~cmd
+REM List saved credential targets and usernames.
 cmdkey /list
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `cmdkey` | Command/tool | Lists or manages saved Windows credentials. |
+
 
 This lists saved credential targets and usernames, not necessarily plaintext passwords. Treat it as an inventory lead. The usefulness of a saved credential depends on the current user context and the target.
 
@@ -69,8 +81,16 @@ Other context-dependent areas include Windows Credential Manager, DPAPI-protecte
 Inspect only relevant keys and values. One common configuration area worth checking in an authorised lab is Winlogon:
 
 ~~~cmd
+REM Read the selected Windows registry key or value.
 reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `reg` | Command/tool | Queries or changes the Windows registry. |
+
 
 Look for configuration values such as DefaultUserName and DefaultPassword, but do not assume either exists or is populated.
 
@@ -115,16 +135,41 @@ A connection string using integrated security may not contain a password. Follow
 PowerShell example for listing likely configuration/script files under one application directory:
 
 ~~~powershell
+# List files and folders under the selected path.
 Get-ChildItem 'C:\ProgramData\Vendor' -File -Recurse -Force -ErrorAction SilentlyContinue |
+  # Run this command for the check described in this section.
   Where-Object { $_.Extension -in '.config','.xml','.ini','.json','.ps1','.bat','.cmd','.txt','.bak','.old' } |
+  # Run this command for the check described in this section.
   Select-Object -ExpandProperty FullName
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Get-ChildItem` | Command/tool | PowerShell cmdlet that lists files, directories or registry items. |
+| `-File` | Flag/option | PowerShell: returns files rather than directories. |
+| `-Recurse` | Flag/option | PowerShell: includes items inside subdirectories. |
+| `-Force` | Flag/option | PowerShell: includes hidden or system items where supported. |
+| `-ErrorAction` | Flag/option | PowerShell: controls what happens when a command encounters an error. |
+
 
 Search a small set of known text files:
 
 ~~~powershell
-Select-String -Path 'C:\Path\To\Known\Config.xml' -Pattern '(?i)password|passwd|pwd|secret|token|apikey|connectionString'
+# Search the selected file for matching text.
+Select-String -Path '__FILE_PATH__' -Pattern '(?i)password|passwd|pwd|secret|token|apikey|connectionString'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `Select-String` | Command/tool | PowerShell cmdlet that searches text for a pattern. |
+| `__FILE_PATH__` | Placeholder | Full path to the file. |
+| `-Path` | Flag/option | PowerShell: specifies the path to query. |
+| `-Pattern` | Flag/option | PowerShell: specifies the text or regular expression to search for. |
+
 
 Avoid broad recursive searches at the start: they are noisy, slow and often expose irrelevant data.
 
