@@ -2,10 +2,9 @@
 
 ## Objective
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
-
-
 Understand whether an identity or credential obtained on one system grants authorised access to another system. Lateral movement is not simply trying the same password everywhere; it requires a reason to believe the identity has access to the destination and service.
+
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
 
 ## 1. Build a movement hypothesis
 
