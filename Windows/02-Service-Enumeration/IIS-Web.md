@@ -4,14 +4,31 @@
 
 Identify the web server and application, discover exposed functionality, understand authentication boundaries, and locate relevant application configuration without assuming that every Windows web service uses IIS.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Fingerprint the web service
 
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -sV -p80,443 --script http-title,http-headers,http-methods,http-server-header TARGET
-whatweb http://TARGET
+# Scan the target ports and identify the services exposed.
+nmap -Pn -sV -p80,443 --script http-title,http-headers,http-methods,http-server-header __TARGET_IP__
+# Identify technologies used by the web server.
+whatweb http://__TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `--script` | Flag/option | Nmap: selects NSE scripts to run against the service. |
+| `whatweb` | Command/tool | Identifies web technologies used by a website. |
+| `http://` | Fixed syntax | URL scheme that indicates an HTTP request. |
+
 
 For HTTPS, inspect the certificate and redirect behaviour. Record the server header and title, but treat both as hints because headers can be customised or removed.
 
@@ -20,14 +37,45 @@ For HTTPS, inspect the certificate and redirect behaviour. Record the server hea
 Use a suitable wordlist and keep the scan scoped to the target:
 
 ~~~bash
-ffuf -u http://TARGET/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt
+# Search the web application using the selected wordlist.
+ffuf -u http://__TARGET_IP__/FUZZ -w /usr/share/seclists/Discovery/Web-Content/common.txt
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `ffuf` | Command/tool | Fuzzes a web request using values from a wordlist. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-u` | Flag/option | ffuf: sets the request URL. |
+| `-w` | Flag/option | ffuf: selects the wordlist file. |
+| `FUZZ` | Fixed syntax | Wordlist marker in the URL. ffuf replaces it with each entry from the wordlist. |
+| `http://` | Fixed syntax | URL scheme that indicates an HTTP request. |
+| `//__TARGET_IP__/` | Target path | SMB network path to the target server and share. |
+
 
 If a hostname is suspected, test virtual hosts with an appropriate Host header:
 
 ~~~bash
-ffuf -u http://TARGET/ -H 'Host: FUZZ.example.local' -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -fs BASELINE_SIZE
+# Search the web application using the selected wordlist.
+ffuf -u http://__TARGET_IP__/ -H 'Host: FUZZ.example.local' -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -fs __BASELINE_SIZE__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `ffuf` | Command/tool | Fuzzes a web request using values from a wordlist. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__BASELINE_SIZE__` | Placeholder | Response size measured from a baseline request. |
+| `-u` | Flag/option | ffuf: sets the request URL. |
+| `-H` | Flag/option | ffuf: adds or changes an HTTP request header. |
+| `-w` | Flag/option | ffuf: selects the wordlist file. |
+| `-fs` | Flag/option | ffuf: filters responses with the specified size. |
+| `FUZZ` | Fixed syntax | Wordlist marker in the URL. ffuf replaces it with each entry from the wordlist. |
+| `http://` | Fixed syntax | URL scheme that indicates an HTTP request. |
+| `//__TARGET_IP__/` | Target path | SMB network path to the target server and share. |
+
 
 Measure the baseline response before filtering by size. A 200 status is not automatically an interesting resource; inspect the body, redirect and authentication behaviour.
 
@@ -59,8 +107,11 @@ IIS does not require every site to live in C:\inetpub\wwwroot. Use site bindings
 From an authorised Windows shell:
 
 ~~~cmd
+REM Run this command for the check described in this section.
 %WINDIR%\System32\inetsrv\appcmd.exe list sites
+REM Run this command for the check described in this section.
 %WINDIR%\System32\inetsrv\appcmd.exe list apps
+REM Run this command for the check described in this section.
 %WINDIR%\System32\inetsrv\appcmd.exe list apppools
 ~~~
 
