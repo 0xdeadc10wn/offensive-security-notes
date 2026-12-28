@@ -24,6 +24,10 @@ The goal is not to collect commands without context. Each guide explains **what 
 4. Verify important findings manually before treating them as vulnerabilities.
 5. Follow the linked references when a technique requires deeper study.
 
+## Command examples
+
+- [Command and Placeholder Style Guide](./COMMAND-STYLE.md): explains placeholders, command comments and how to read command breakdowns in the Windows and Active Directory guides.
+
 ## Documentation conventions
 
 - **Objective:** What the check is intended to discover.
