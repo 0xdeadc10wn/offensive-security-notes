@@ -4,20 +4,41 @@
 
 Build an accurate picture of an unfamiliar Windows target before attempting access. Identify exposed services, versions, application surfaces and likely follow-up paths.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Port and service discovery
 
 From Kali/Linux:
 
 ~~~bash
 # All TCP ports; useful as a discovery pass
-nmap -Pn -p- -T4 TARGET -oN tcp-all-ports.txt
+# Scan the target ports and identify the services exposed.
+nmap -Pn -p- -T4 __TARGET_IP__ -oN tcp-all-ports.txt
 
 # Follow up with service detection and default scripts on discovered ports
-nmap -Pn -sC -sV -p PORTS TARGET -oN tcp-services.txt
+# Scan the target ports and identify the services exposed.
+nmap -Pn -sC -sV -p __PORT_LIST__ __TARGET_IP__ -oN tcp-services.txt
 
 # UDP is separate from TCP; begin with a scoped/common-port pass
-sudo nmap -Pn -sU --top-ports 100 TARGET -oN udp-common.txt
+# Run this command for the check described in this section.
+sudo nmap -Pn -sU --top-ports 100 __TARGET_IP__ -oN udp-common.txt
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-p` | Flag/option | Nmap: selects the ports to scan. |
+| `-T4` | Flag/option | Nmap: uses a faster timing profile; may be less reliable on slow or unstable networks. |
+| `-oN` | Flag/option | Nmap: saves results in normal text output format. |
+| `__PORT_LIST__` | Placeholder | Comma-separated list of port numbers. |
+| `-sC` | Flag/option | Nmap: runs the default set of discovery scripts. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `-sU` | Flag/option | Nmap: scans UDP ports. |
+
 
 If the target drops probes or the VPN is unreliable, reduce timing, retry with a slower scan and verify ambiguous results. A port marked open|filtered on UDP is not proof that a service is running.
 
@@ -45,8 +66,21 @@ Ports are conventions, not guarantees. Services can run on non-standard ports.
 Do not rely only on a port number. Use version detection, protocol-specific probes and application responses.
 
 ~~~bash
-nmap -Pn -sV -sC -p 21,80,135,139,443,445,1433,3389,5985,5986 TARGET
+# Scan the target ports and identify the services exposed.
+nmap -Pn -sV -sC -p 21,80,135,139,443,445,1433,3389,5985,5986 __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `-sC` | Flag/option | Nmap: runs the default set of discovery scripts. |
+| `-p` | Flag/option | Nmap: selects the ports to scan. |
+
 
 For web services, collect the title, headers, redirects, technologies and content paths. For SMB, check dialects, signing and share access. For MSSQL, use SQL-specific Nmap scripts.
 
@@ -59,9 +93,19 @@ Do not label a host a Domain Controller from one port alone. Confirm through DNS
 From Kali/Linux:
 
 ~~~bash
-dig @TARGET _ldap._tcp.dc._msdcs.DOMAIN SRV
-dig @TARGET _kerberos._tcp.DOMAIN SRV
+# Run this command for the check described in this section.
+dig @__TARGET_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+# Run this command for the check described in this section.
+dig @__TARGET_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
+
 
 Only use a discovered or otherwise justified domain name.
 
