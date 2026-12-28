@@ -148,6 +148,12 @@ Get-ChildItem 'C:\ProgramData\Vendor' -File -Recurse -Force -ErrorAction Silentl
 | Part | Type | Meaning |
 |---|---|---|
 | `Get-ChildItem` | Command/tool | PowerShell cmdlet that lists files, directories or registry items. |
+| `__APP_DIRECTORY__` | Placeholder | Replace with the path to the application directory you want to inspect. |
+| `Where-Object` | PowerShell cmdlet | Keeps only items that match the condition inside the braces. |
+| `$_.Extension` | PowerShell expression | Reads the file extension of the current item in the pipeline. |
+| `-in` | PowerShell operator | Checks whether the value on the left appears in the list on the right. |
+| `Select-Object` | PowerShell cmdlet | Selects the properties to display. |
+| `-ExpandProperty FullName` | Parameter + value | Outputs only the full path of each matching file. |
 | `-File` | Flag/option | PowerShell: returns files rather than directories. |
 | `-Recurse` | Flag/option | PowerShell: includes items inside subdirectories. |
 | `-Force` | Flag/option | PowerShell: includes hidden or system items where supported. |
