@@ -107,13 +107,26 @@ IIS does not require every site to live in C:\inetpub\wwwroot. Use site bindings
 From an authorised Windows shell:
 
 ~~~cmd
-REM Run this command for the check described in this section.
+REM List configured IIS websites and their bindings
 %WINDIR%\System32\inetsrv\appcmd.exe list sites
-REM Run this command for the check described in this section.
+
+REM List IIS applications
 %WINDIR%\System32\inetsrv\appcmd.exe list apps
-REM Run this command for the check described in this section.
+
+REM List IIS application pools
 %WINDIR%\System32\inetsrv\appcmd.exe list apppools
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `%WINDIR%` | Environment variable | Expands to the Windows installation directory, usually `C:\Windows`. |
+| `appcmd.exe` | Command/tool | IIS command-line tool used to inspect IIS configuration. |
+| `list` | Command argument | Tells AppCmd to display information rather than change it. |
+| `sites` | Argument/value | Lists configured IIS websites and their bindings. |
+| `apps` | Argument/value | Lists IIS applications. |
+| `apppools` | Argument/value | Lists IIS application pools. |
 
 Inspect relevant configuration files with appropriate permissions. Look for:
 - Site bindings, hostnames and physical paths.
