@@ -4,13 +4,28 @@
 
 Discover exposed SMB shares, identify authentication behaviour, determine which data is readable or writable, and collect useful host or domain information from SMB/RPC.
 
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+
 ## 1. Confirm SMB
 
 From Kali/Linux:
 
 ~~~bash
-nmap -Pn -p 139,445 -sV --script smb-protocols,smb-security-mode,smb-os-discovery TARGET
+# Scan the target ports and identify the services exposed.
+nmap -Pn -p 139,445 -sV --script smb-protocols,smb-security-mode,smb-os-discovery __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-p` | Flag/option | Nmap: selects the ports to scan. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `--script` | Flag/option | Nmap: selects NSE scripts to run against the service. |
+
 
 Useful observations include supported SMB dialects, signing configuration and limited host/domain metadata. Do not enable SMBv1 on your attack machine or target merely because an old script suggests it.
 
@@ -19,26 +34,75 @@ Useful observations include supported SMB dialects, signing configuration and li
 Try an anonymous/null-session listing when permitted:
 
 ~~~bash
-smbclient -L //TARGET -N -U '%'
+# List the SMB shares offered by the target.
+smbclient -L //__TARGET_IP__ -N -U '%'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `smbclient` | Command/tool | Connects to SMB shares and can list, download or upload files, depending on permissions. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-L` | Flag/option | smbclient: lists shares available on the SMB server. |
+| `-N` | Flag/option | smbclient/rpcclient: does not prompt for a password; commonly used for an anonymous/null-session test. |
+| `-U` | Flag/option | smbclient/rpcclient: supplies the username or account string. |
+
 
 A named anonymous account is a different test:
 
 ~~~bash
-smbclient -L //TARGET -U anonymous
+# List the SMB shares offered by the target.
+smbclient -L //__TARGET_IP__ -U anonymous
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `smbclient` | Command/tool | Connects to SMB shares and can list, download or upload files, depending on permissions. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-L` | Flag/option | smbclient: lists shares available on the SMB server. |
+| `-U` | Flag/option | smbclient/rpcclient: supplies the username or account string. |
+
 
 For known credentials, use an interactive password prompt rather than placing a real password in shell history:
 
 ~~~bash
-smbclient -L //TARGET -U 'DOMAIN/USER'
+# List the SMB shares offered by the target.
+smbclient -L //__TARGET_IP__ -U '__DOMAIN_FQDN__/__USERNAME__'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `smbclient` | Command/tool | Connects to SMB shares and can list, download or upload files, depending on permissions. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `-L` | Flag/option | smbclient: lists shares available on the SMB server. |
+| `-U` | Flag/option | smbclient/rpcclient: supplies the username or account string. |
+
 
 If a share is listed, test access to that share separately:
 
 ~~~bash
-smbclient //TARGET/SHARE -N -U '%' 
+# Connect to the specified SMB share.
+smbclient //__TARGET_IP__/__SHARE_NAME__ -N -U '%' 
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `smbclient` | Command/tool | Connects to SMB shares and can list, download or upload files, depending on permissions. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__SHARE_NAME__` | Placeholder | Name of the SMB share. |
+| `-N` | Flag/option | smbclient/rpcclient: does not prompt for a password; commonly used for an anonymous/null-session test. |
+| `-U` | Flag/option | smbclient/rpcclient: supplies the username or account string. |
+| `//__TARGET_IP__/` | Target path | SMB network path to the target server and share. |
+
 
 Inside the smbclient prompt, useful commands include:
 
@@ -61,14 +125,31 @@ NetExec (command name: nxc) can test authentication and enumerate SMB informatio
 
 ~~~bash
 # Share enumeration with a supplied account
-nxc smb TARGET -u USER -p 'PASSWORD' --shares
+# Check SMB information, authentication or share access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__' --shares
 
 # User enumeration when the server and account permissions allow it
-nxc smb TARGET -u USER -p 'PASSWORD' --users
+# Check SMB information, authentication or share access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__' --users
 
 # Local/domain information
-nxc smb TARGET -u USER -p 'PASSWORD'
+# Check SMB information, authentication or share access on the target.
+nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__USERNAME__` | Placeholder | Account name to use. |
+| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
+| `-u` | Flag/option | ffuf: sets the request URL. |
+| `-p` | Flag/option | NetExec: supplies the account password. |
+| `--shares` | Flag/option | NetExec: requests SMB share enumeration. |
+| `--users` | Flag/option | NetExec: requests user enumeration if the server permits it. |
+
 
 Quote passwords containing shell metacharacters. Avoid uncontrolled password spraying: first understand scope, account lockout policy and the potential impact.
 
@@ -77,8 +158,19 @@ Quote passwords containing shell metacharacters. Avoid uncontrolled password spr
 Attempt anonymous RPC only when the server permits it:
 
 ~~~bash
-rpcclient -U '' -N TARGET
+# Connect to the target's RPC service.
+rpcclient -U '' -N __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `rpcclient` | Command/tool | Connects to a server's MS-RPC services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-U` | Flag/option | smbclient/rpcclient: supplies the username or account string. |
+| `-N` | Flag/option | smbclient/rpcclient: does not prompt for a password; commonly used for an anonymous/null-session test. |
+
 
 Useful rpcclient commands after a session is established:
 
@@ -101,15 +193,25 @@ Anonymous RPC restrictions vary. Empty output or access denied does not prove th
 On a Windows host with suitable permissions:
 
 ~~~cmd
+REM Run this command for the check described in this section.
 net share
 ~~~
 
 PowerShell:
 
 ~~~powershell
+# Run this command for the check described in this section.
 Get-SmbShare
-Get-SmbShareAccess -Name SHARE
+# Run this command for the check described in this section.
+Get-SmbShareAccess -Name __SHARE_NAME__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `__SHARE_NAME__` | Placeholder | Name of the SMB share. |
+
 
 For a remote share, test the actual path with the account being assessed. Distinguish share permissions from NTFS ACLs; effective access is constrained by both.
 
