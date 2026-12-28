@@ -13,7 +13,7 @@ From Kali/Linux:
 
 ~~~bash
 # Scan selected ports and identify the services exposed by the target.
-nmap -Pn -sV -p53,88,135,139,389,445,464,636,3268,3269 __TARGET_IP__
+nmap -Pn -sV -p 53,88,135,139,389,445,464,636,3268,3269 __TARGET_IP__
 ~~~
 
 **Command breakdown**
@@ -21,9 +21,11 @@ nmap -Pn -sV -p53,88,135,139,389,445,464,636,3268,3269 __TARGET_IP__
 | Part | Type | Meaning |
 |---|---|---|
 | `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `53,88,135,139,389,445,464,636,3268,3269` | Argument/value | TCP ports commonly used by DNS, Kerberos, RPC, LDAP, SMB and Global Catalog. |
 | `__TARGET_IP__` | Placeholder | IP address of the target machine. |
 | `-Pn` | Flag/option | Skips host discovery and scans the target as if it is online. |
 | `-sV` | Flag/option | Attempts to identify the service and its version. |
+| `-p` | Flag/option | Selects the ports to scan. The numbers after it are the TCP port list. |
 
 
 If the domain name is known, query its service records:
@@ -41,6 +43,7 @@ dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 |---|---|---|
 | `dig` | Command/tool | Sends a DNS query and displays the DNS response. |
 | `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
+| `@` | Fixed syntax | Tells dig that the next value is the DNS server to query. |
 | `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
 | `SRV` | Argument / query value | DNS record type used to request service records, which can identify a service host and port. |
 | `_ldap._tcp.dc._msdcs` | Fixed syntax | Fixed DNS service-record name used to locate LDAP on Domain Controllers. |
@@ -55,7 +58,7 @@ Anonymous RootDSE query, if permitted:
 
 ~~~bash
 # Query LDAP for the requested directory information.
-ldapsearch -x -H ldap://__DC_IP__ -s base namingcontexts defaultNamingContext rootDomainNamingContext dnsHostName
+ldapsearch -x -H ldap://__DC_IP__ -s base namingContexts defaultNamingContext rootDomainNamingContext dnsHostName
 ~~~
 
 **Command breakdown**
@@ -66,7 +69,9 @@ ldapsearch -x -H ldap://__DC_IP__ -s base namingcontexts defaultNamingContext ro
 | `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
 | `-x` | Flag/option | For ldapsearch, uses simple authentication instead of SASL. |
 | `-H` | Flag/option | For ldapsearch, sets the LDAP server URI. |
-| `-s` | Flag/option | For ldapsearch, sets the search scope; base means query only the base entry. |
+| `-s` | Flag/option | For ldapsearch, sets the search scope. |
+| `base` | Argument/value | Limits the RootDSE query to the base entry itself. |
+| `namingContexts` | LDAP attribute | Lists naming contexts supported by the directory server. |
 | `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
 | `defaultNamingContext` | Argument / query value | LDAP attribute that identifies the main domain naming context. |
 | `rootDomainNamingContext` | Argument / query value | LDAP attribute that identifies the forest root domain naming context. |
@@ -74,7 +79,7 @@ ldapsearch -x -H ldap://__DC_IP__ -s base namingcontexts defaultNamingContext ro
 | `dn` | Argument / query value | LDAP attribute that requests the distinguished name of each matching entry. |
 
 
-The default naming context helps build the LDAP base DN. For example, a DNS domain example.local commonly maps to DC=example,DC=local. Confirm the actual value returned; do not guess the DN.
+The default naming context helps build the LDAP base DN. For example, a DNS domain example.local commonly maps to __DOMAIN_DN__. Confirm the actual value returned; do not guess the DN.
 
 ## 3. Built-in Windows discovery
 
@@ -83,9 +88,9 @@ On a domain-joined Windows host:
 ~~~cmd
 REM Display Windows system information.
 systeminfo | findstr /B /C:"Domain"
-REM Run this command as part of the enumeration or access check described in this section.
+REM Display the current logon domain or workgroup.
 echo %USERDOMAIN%
-REM Run this command as part of the enumeration or access check described in this section.
+REM Display the server that handled the current logon.
 echo %LOGONSERVER%
 REM Display information about the current Windows identity.
 whoami /upn
@@ -106,6 +111,12 @@ net group "Domain Admins" /domain
 | Part | Type | Meaning |
 |---|---|---|
 | `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
+| `findstr` | Command/tool | Filters command output and prints lines that match the search text. |
+| `echo` | Command/tool | Prints the supplied text or expands an environment variable. |
+| `%USERDOMAIN%` | Environment variable | Shows the current logon domain or workgroup. |
+| `%LOGONSERVER%` | Environment variable | Shows the server that handled the current logon. |
+| `|` | Fixed syntax | Sends the output of the command on the left into the command on the right. |
+| `/C:` | Flag/option | For findstr, searches for the exact text supplied after the colon. |
 | `/B` | Flag/option | For findstr, matches text at the beginning of a line. |
 | `whoami` | Command/tool | Displays the identity of the current Windows user. |
 | `/upn` | Flag/option | For whoami, displays the current user's User Principal Name. |
@@ -149,6 +160,9 @@ Get-ADOrganizationalUnit -Filter *
 | `Get-ADComputer` | Command/tool | PowerShell cmdlet that queries AD computer objects. |
 | `Get-ADGroup` | Command/tool | PowerShell cmdlet that queries AD group objects. |
 | `Get-ADOrganizationalUnit` | Command/tool | PowerShell cmdlet that queries AD Organizational Units. |
+| `-Filter` | Parameter | Sets which directory objects the cmdlet should return. |
+| `*` | Argument/value | Wildcard that matches all objects allowed by the current query and permissions. |
+| `-Properties` | Parameter | Requests additional directory attributes in the result. |
 
 
 The module may not be installed on the target or attack host. Use LDAP or approved collection tooling where it is unavailable.
@@ -159,7 +173,7 @@ After identifying the base DN:
 
 ~~~bash
 # Query LDAP for the requested directory information.
-ldapsearch -x -H ldap://__DC_IP__ -b 'DC=example,DC=local' '(objectClass=domain)' dn
+ldapsearch -x -H ldap://__DC_IP__ -b '__DOMAIN_DN__' '(objectClass=domain)' dn
 ~~~
 
 **Command breakdown**
@@ -171,6 +185,7 @@ ldapsearch -x -H ldap://__DC_IP__ -b 'DC=example,DC=local' '(objectClass=domain)
 | `-x` | Flag/option | For ldapsearch, uses simple authentication instead of SASL. |
 | `-H` | Flag/option | For ldapsearch, sets the LDAP server URI. |
 | `-b` | Flag/option | For ldapsearch, sets the starting LDAP distinguished name for the search. |
+| `__DOMAIN_DN__` | Placeholder | Replace with the domain's LDAP name, such as DC=corp,DC=example,DC=local. |
 | `ldap://` | Fixed syntax | Fixed URI scheme that tells ldapsearch to connect using LDAP. |
 | `(objectClass=domain)` | Argument / query value | LDAP filter that selects entries whose objectClass value is domain. |
 | `dn` | Argument / query value | LDAP attribute that requests the distinguished name of each matching entry. |
@@ -233,6 +248,7 @@ A common SharpHound collection approach in an authorised Windows lab is:
 
 | Part | Type | Meaning |
 |---|---|---|
+| `SharpHound.exe` | Program | Collects Active Directory data for BloodHound. |
 | `-c` | Flag/option | For SharpHound, selects the data collection method. |
 | `Default` | Argument / query value | SharpHound's default collection set for the version being used. |
 
