@@ -2,10 +2,9 @@
 
 ## Objective
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
-
-
 Understand how Kerberos authentication works in a Windows domain, recognise the accounts and configurations relevant to common Kerberos assessments, and distinguish AS-REP roasting from Kerberoasting.
+
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
 
 ## 1. Core concepts
 
