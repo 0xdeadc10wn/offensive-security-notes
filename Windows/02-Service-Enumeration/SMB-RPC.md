@@ -109,13 +109,28 @@ Inside the smbclient prompt, useful commands include:
 ~~~text
 ls
 pwd
-cd directory
-get filename
+cd __REMOTE_DIRECTORY__
+get __FILE_NAME__
 recurse ON
 prompt OFF
 mget *
 quit
 ~~~
+
+**Commands inside the smbclient prompt**
+
+These are entered after the `smbclient` connection opens. They are not Bash commands, so do not add shell comments inside this block.
+
+| Command | Meaning |
+|---|---|
+| `ls` | Lists files and folders in the current remote directory. |
+| `pwd` | Displays the current remote directory. |
+| `cd __REMOTE_DIRECTORY__` | Changes to the named remote directory. Replace the placeholder with a directory name. |
+| `get __FILE_NAME__` | Downloads one file from the remote share to the local directory. |
+| `recurse ON` | Enables recursive handling of subdirectories for multiple-file operations. |
+| `prompt OFF` | Turns off the confirmation prompt for each file in a multiple-file operation. |
+| `mget *` | Downloads all matching files from the current remote directory. Use carefully and only within scope. |
+| `quit` | Closes the smbclient session. |
 
 Use recursive downloads only when authorised and useful. Check file sizes and hashes locally. A visible share is not necessarily readable, and a readable share is not necessarily writable.
 
@@ -181,10 +196,26 @@ querydominfo
 netshareenumall
 enumdomusers
 enumdomgroups
-queryuser RID
-querygroup RID
+queryuser __RID__
+querygroup __RID__
 quit
 ~~~
+
+**Commands inside the rpcclient prompt**
+
+These are entered after the `rpcclient` connection opens. They are not Bash commands.
+
+| Command | Meaning |
+|---|---|
+| `srvinfo` | Requests basic server information. |
+| `enumdomains` | Lists domain names known to the server. |
+| `querydominfo` | Requests information about the domain. |
+| `netshareenumall` | Attempts to list SMB shares on the server. |
+| `enumdomusers` | Attempts to list domain users. |
+| `enumdomgroups` | Attempts to list domain groups. |
+| `queryuser __RID__` | Queries the user identified by the supplied relative ID. Replace the placeholder with the RID returned during enumeration. |
+| `querygroup __RID__` | Queries the group identified by the supplied relative ID. Replace the placeholder with the RID returned during enumeration. |
+| `quit` | Closes the rpcclient session. |
 
 Anonymous RPC restrictions vary. Empty output or access denied does not prove that no users or shares exist.
 
