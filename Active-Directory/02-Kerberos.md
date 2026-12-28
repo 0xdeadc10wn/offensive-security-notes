@@ -22,7 +22,7 @@ Common Kerberos ports include TCP/UDP 88. Time synchronisation matters because e
 
 ~~~bash
 # Scan selected ports and identify the services exposed by the target.
-nmap -Pn -sV -p88,464 __DC_IP__
+nmap -Pn -sV -p 88,464 __DC_IP__
 # Ask DNS for the specified domain service record.
 dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 ~~~
@@ -35,6 +35,8 @@ dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 | `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
 | `-Pn` | Flag/option | Skips host discovery and scans the target as if it is online. |
 | `-sV` | Flag/option | Attempts to identify the service and its version. |
+| `-p` | Flag/option | Selects the ports to scan. |
+| `88,464` | Argument/value | TCP ports for Kerberos and the Kerberos password-change service. |
 | `dig` | Command/tool | Sends a DNS query and displays the DNS response. |
 | `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
 | `SRV` | Argument / query value | DNS record type used to request service records, which can identify a service host and port. |
@@ -76,7 +78,7 @@ With Impacket, a common lab command is:
 
 ~~~bash
 # Find SPN accounts and, where requested, obtain service-ticket material.
-impacket-GetUserSPNs '__DOMAIN_FQDN__/__USERNAME__:__PASSWORD__' -dc-ip __DC_IP__ -request
+impacket-GetUserSPNs '__DOMAIN_FQDN__/__USERNAME__' -dc-ip __DC_IP__ -request
 ~~~
 
 **Command breakdown**
@@ -92,7 +94,7 @@ impacket-GetUserSPNs '__DOMAIN_FQDN__/__USERNAME__:__PASSWORD__' -dc-ip __DC_IP_
 | `-request` | Flag/option | For GetUserSPNs, requests service tickets for accounts with SPNs. |
 
 
-The script may also be named GetUserSPNs.py depending on the installation. Use its help output to confirm syntax.
+When the password is omitted from the account argument, Impacket normally prompts for it. This avoids placing the password directly in the command line. The script may also be named GetUserSPNs.py depending on the installation. Use its help output to confirm syntax.
 
 With Rubeus in an authorised Windows lab, the kerberoast operation can request and format service-ticket material. Options vary by version; check the binary's help.
 
