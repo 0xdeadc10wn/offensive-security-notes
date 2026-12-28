@@ -24,8 +24,8 @@ Application-specific data is often more useful than generic filesystem searching
 |---|---|
 | C:\ProgramData | Shared application settings, databases, logs and backups |
 | C:\Program Files and C:\Program Files (x86) | Application configuration, scripts and bundled tools |
-| C:\Users\USER\AppData\Roaming | User-specific application settings and PowerShell history |
-| C:\Users\USER\AppData\Local | Local application data, caches and some databases |
+| C:\Users\__USERNAME__\AppData\Roaming | User-specific application settings and PowerShell history |
+| C:\Users\__USERNAME__\AppData\Local | Local application data, caches and some databases |
 | C:\inetpub and application web roots | IIS content, web.config and deployment artefacts |
 | C:\Windows\Panther | Unattended installation files and setup logs |
 | C:\Windows\System32\Sysprep | Sysprep/unattended configuration artefacts |
@@ -205,7 +205,7 @@ Do not assume that a date suffix, username or backup filename reveals a valid pa
 
 - Do not put real passwords in command history or public notes.
 - Do not upload recovered credentials, hashes, tokens, private keys or VPN files to GitHub.
-- Use placeholders such as USER and TARGET in public examples.
+- Use placeholders such as `__USERNAME__` and `__TARGET_IP__` in public examples.
 - Record where a credential was found and which account/service accepted it, without publishing the secret.
 - Do not test credentials outside the authorised scope.
 
