@@ -29,9 +29,6 @@ systeminfo
 | `/all` | Flag/option | whoami: displays the full current identity and token information. |
 | `hostname` | Command/tool | Displays the computer's hostname. |
 | `systeminfo` | Command/tool | Displays Windows operating-system and computer information. |
-| `net localgroup administrators` | Command | Lists the accounts and groups in the local Administrators group. |
-
-
 PowerShell:
 
 ~~~powershell
@@ -71,6 +68,7 @@ net localgroup administrators
 | `whoami` | Command/tool | Displays the identity of the current Windows user. |
 | `/priv` | Flag/option | Displays privileges in the current access token. |
 | `/groups` | Flag/option | Displays the current user's group memberships. |
+| `net localgroup administrators` | Command | Lists accounts and groups in the local Administrators group. |
 | `net localgroup administrators` | Command | Lists accounts and groups in the local Administrators group. |
 
 
@@ -129,7 +127,7 @@ sc.exe sdshow __SERVICE_NAME__
 REM Display permissions on the selected file or directory.
 icacls "__FILE_PATH__"
 REM Display permissions on the selected file or directory.
-icacls "C:\Path\To"
+icacls "__DIRECTORY_PATH__"
 ~~~
 
 **Command breakdown**
@@ -139,8 +137,8 @@ icacls "C:\Path\To"
 | `sc.exe` | Command/tool | Queries or manages Windows services. |
 | `icacls` | Command/tool | Displays or changes permissions on files and directories. |
 | `__SERVICE_NAME__` | Placeholder | Replace with the service name, not its display name. |
-| `__FILE_PATH__` | Placeholder | Full path to the file. |
-| `__DIRECTORY_PATH__` | Placeholder | Full path to the directory containing the file or service executable. |
+| `__FILE_PATH__` | Placeholder | Full path to the service executable or other file being checked. |
+| `__DIRECTORY_PATH__` | Placeholder | Full path to the directory containing the executable or other file. |
 | `qc` | sc.exe option | Displays service configuration, including the binary path and start account. |
 | `sdshow` | sc.exe option | Displays the service security descriptor, which controls who can access or modify the service. |
 
