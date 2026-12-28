@@ -2,10 +2,9 @@
 
 ## Objective
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
-
-
 Identify the domain structure and enumerate directory objects, relationships and exposed services. Start with unauthenticated information where available, then repeat with valid domain credentials because authenticated users can usually see more directory data.
+
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
 
 ## 1. Discover likely Domain Controllers
 
