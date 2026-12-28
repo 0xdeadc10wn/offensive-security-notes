@@ -4,7 +4,7 @@
 
 Build an accurate picture of an unfamiliar Windows target before attempting access. Identify exposed services, versions, application surfaces and likely follow-up paths.
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
+> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, comments and command breakdowns.
 
 ## 1. Port and service discovery
 
@@ -13,16 +13,31 @@ From Kali/Linux:
 ~~~bash
 # All TCP ports; useful as a discovery pass
 # Scan the target ports and identify the services exposed.
+# Identify the services exposed on the selected target ports.
 nmap -Pn -p- -T4 __TARGET_IP__ -oN tcp-all-ports.txt
 
 # Follow up with service detection and default scripts on discovered ports
 # Scan the target ports and identify the services exposed.
+# Identify the services exposed on the selected target ports.
 nmap -Pn -sC -sV -p __PORT_LIST__ __TARGET_IP__ -oN tcp-services.txt
 
 # UDP is separate from TCP; begin with a scoped/common-port pass
 # Run this command for the check described in this section.
+# Run this command for the check described in this section.
 sudo nmap -Pn -sU --top-ports 100 __TARGET_IP__ -oN udp-common.txt
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-p` | Flag/option | Nmap: selects the ports to scan. |
+| `__PORT_LIST__` | Placeholder | Comma-separated list of port numbers. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+
 
 **Command breakdown**
 
@@ -67,8 +82,20 @@ Do not rely only on a port number. Use version detection, protocol-specific prob
 
 ~~~bash
 # Scan the target ports and identify the services exposed.
+# Identify the services exposed on the selected target ports.
 nmap -Pn -sV -sC -p 21,80,135,139,443,445,1433,3389,5985,5986 __TARGET_IP__
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nmap` | Command/tool | Scans a target and reports open ports and detected services. |
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `-Pn` | Flag/option | Nmap: skips host discovery and scans the target as if it is online. |
+| `-sV` | Flag/option | Nmap: attempts to identify the service and its version. |
+| `-p` | Flag/option | Nmap: selects the ports to scan. |
+
 
 **Command breakdown**
 
@@ -94,10 +121,20 @@ From Kali/Linux:
 
 ~~~bash
 # Run this command for the check described in this section.
+# Run this command for the check described in this section.
 dig @__TARGET_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+# Run this command for the check described in this section.
 # Run this command for the check described in this section.
 dig @__TARGET_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
 ~~~
+
+**Command breakdown**
+
+| Part | Type | Meaning |
+|---|---|---|
+| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
+| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name. |
+
 
 **Command breakdown**
 
