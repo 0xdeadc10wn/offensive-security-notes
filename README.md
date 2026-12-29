@@ -15,6 +15,7 @@ The goal is not to collect commands without context. Each guide explains **what 
 | [Web Exploitation](./web-exploitation/) | Input discovery, XSS and web application testing methodology |
 | [Linux](./Linux/README.md) | Linux host methodology, uncommon service/port enumeration, mail services, RPC/NFS, SNMP, file-transfer services and local privilege escalation |\n| [Windows](./Windows/README.md) | Standalone Windows enumeration, service investigation, initial access, credential discovery and local privilege escalation |
 | [Active Directory](./Active-Directory/README.md) | Domain discovery, LDAP, Kerberos, authentication, lateral movement and domain attack paths |
+| [Machine Reports](./Machines/README.md) | OSCP-style assessment reports for completed training machines |
 
 ## How to use these notes
 
