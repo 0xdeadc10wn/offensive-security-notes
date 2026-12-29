@@ -58,5 +58,4 @@ hashcat -m 5600 __CAPTURE_FILE__ --show
 Understand the distinction between LLMNR/NBT-NS poisoning, NetNTLM capture and NTLM relay. SMB signing and EPA/channel binding can affect relay paths. Never poison networks outside the authorised lab.
 
 ## References
-- https://github.com/ ಸುರ? 
 - https://hashcat.net/wiki/doku.php?id=example_hashes
