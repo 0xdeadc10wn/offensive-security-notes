@@ -95,7 +95,7 @@ find / -type f -perm -4000 -ls 2>/dev/null
 getcap -r / 2>/dev/null
 ```
 
-Do not assume the absence of `sudo` means privilege escalation is impossible. Check the current identity, SUID/SGID files, capabilities, groups, scheduled tasks, services, writable paths and credentials. See the dedicated [Linux Privilege Escalation](./PRIVILEGE-ESCALATION.md) guide when it is added to this section.
+Do not assume the absence of `sudo` means privilege escalation is impossible. Check the current identity, SUID/SGID files, capabilities, groups, scheduled tasks, services, writable paths and credentials. See the dedicated [Linux Privilege Escalation](./PRIVILEGE-ESCALATION.md) checklist for a repeatable follow-up workflow.
 
 ## Documentation conventions
 
