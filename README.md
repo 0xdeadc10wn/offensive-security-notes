@@ -13,7 +13,7 @@ The goal is not to collect commands without context. Each guide explains **what 
 | [Network Enumeration](./Network-Enumeration/) | Nmap, port discovery, service identification and network-service investigation |
 | [Assembly](./Assmembly/) | x86-64 Assembly, memory representation and low-level fundamentals |
 | [Web Exploitation](./web-exploitation/) | Input discovery, XSS and web application testing methodology |
-| [Windows](./Windows/README.md) | Standalone Windows enumeration, service investigation, initial access, credential discovery and local privilege escalation |
+| [Linux](./Linux/README.md) | Linux host methodology, uncommon service/port enumeration, mail services, RPC/NFS, SNMP, file-transfer services and local privilege escalation |\n| [Windows](./Windows/README.md) | Standalone Windows enumeration, service investigation, initial access, credential discovery and local privilege escalation |
 | [Active Directory](./Active-Directory/README.md) | Domain discovery, LDAP, Kerberos, authentication, lateral movement and domain attack paths |
 
 ## How to use these notes
@@ -26,7 +26,7 @@ The goal is not to collect commands without context. Each guide explains **what 
 
 ## Command examples
 
-- [Command and Placeholder Style Guide](./COMMAND-STYLE.md): explains placeholders, command comments and how to read command breakdowns in the Windows and Active Directory guides.
+- [Command and Placeholder Style Guide](./COMMAND-STYLE.md): explains placeholders, command comments and how to read command breakdowns across the Linux, Windows and Active Directory guides.
 
 ## Documentation conventions
 
