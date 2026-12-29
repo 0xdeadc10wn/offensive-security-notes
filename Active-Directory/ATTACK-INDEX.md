@@ -6,31 +6,31 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 
 - **Core**: prioritise for hands-on OSCP-style practice.
 - **Additional**: useful techniques to recognise and practise when a lab exposes the right conditions.
-- A link in the **Current reference** column opens relevant material already in the repository. Some topics are currently covered only at overview level. As each standalone guide is written, its link will be changed to point directly to that dedicated attack file.
-- We are not creating empty files just to make the tree look complete. Each dedicated guide will be added when its prerequisites, commands, verification and troubleshooting have been written and checked.
+- A link in the **Current reference** column opens relevant material already in the repository. Each listed technique links to a dedicated command-focused guide where available; the original overview files remain useful as methodology references.
+- Guides are separated by technique so the index stays a checklist rather than becoming one giant chapter.
 
 ## 1. Credential access and authentication attacks
 
 | Attack | Priority | Current reference |
 |---|---|---|
-| Password Spraying | Core | [Password spraying](./03-Authentication-Attacks.md#3-password-spraying) |
-| AS-REP Roasting | Core | [AS-REP roasting](./02-Kerberos.md#4-as-rep-roasting) |
-| Kerberoasting | Core | [Kerberoasting](./02-Kerberos.md#3-spns-and-kerberoasting) |
-| Credential Hunting | Core | [Windows credential discovery](../Windows/05-Credential-Discovery.md#2-high-value-locations) |
-| Group Policy Preferences (GPP) Password Extraction | Additional | [Unattended installation files](../Windows/05-Credential-Discovery.md#7-unattended-installation-files) |
-| Cached Credential Discovery | Additional | [Registry locations](../Windows/05-Credential-Discovery.md#6-registry-locations) |
-| LLMNR/NBT-NS Poisoning and NetNTLM Capture | Additional | [NTLM relay prerequisites](./03-Authentication-Attacks.md#6-ntlm-relay-prerequisites-not-assumptions) |
+| Password Spraying | Core | [Password Spraying](./Attacks/Credential-Attacks/Password-Spraying.md) |
+| AS-REP Roasting | Core | [AS-REP Roasting](./Attacks/Credential-Attacks/AS-REP-Roasting.md) |
+| Kerberoasting | Core | [Kerberoasting](./Attacks/Credential-Attacks/Kerberoasting.md) |
+| Credential Hunting | Core | [Credential Hunting](./Attacks/Credential-Attacks/Credential-Hunting.md) |
+| Group Policy Preferences (GPP) Password Extraction | Additional | [GPP Password Extraction](./Attacks/Credential-Attacks/GPP-Password-Extraction.md) |
+| Cached Credential Discovery | Additional | [Cached Credential Discovery](../Windows/Attacks/Credential-Discovery/Cached-Credentials.md) |
+| LLMNR/NBT-NS Poisoning and NetNTLM Capture | Additional | [NTLM Relay](./Attacks/Credential-Attacks/NTLM-Relay.md) |
 | NTLM Relay | Additional | [NTLM relay prerequisites](./03-Authentication-Attacks.md#6-ntlm-relay-prerequisites-not-assumptions) |
-| LDAP Pass-Back from AD-integrated applications | Additional · Return-derived | [LDAP discovery context](./01-Discovery-and-Enumeration.md#2-identify-ldap-naming-contexts) |
-| DCSync | Core · Requires replication rights | [Directory replication rights](./05-Domain-Privilege-Escalation.md#7-directory-replication-rights) |
-| NTDS.dit extraction through a Volume Shadow Copy | Additional | [Backup-difference reasoning](../Windows/05-Credential-Discovery.md#10-backup-difference-reasoning) |
+| LDAP Pass-Back from AD-integrated applications | Additional · Return-derived | [LDAP Pass-Back](./Attacks/Credential-Attacks/LDAP-Pass-Back.md) |
+| DCSync | Core · Requires replication rights | [DCSync](./Attacks/Credential-Attacks/DCSync.md) |
+| NTDS.dit extraction through a Volume Shadow Copy | Additional | [NTDS.dit via VSS](./Attacks/Credential-Attacks/NTDS-dit-VSS.md) |
 
 ## 2. NTLM hash and Kerberos ticket attacks
 
 | Attack | Priority | Current reference |
 |---|---|---|
-| Pass-the-Hash (PtH) | Core | [NTLM and Pass-the-Hash](./03-Authentication-Attacks.md#5-ntlm-and-pass-the-hash-concepts) |
-| Overpass-the-Hash | Core | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
+| Pass-the-Hash (PtH) | Core | [Pass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Hash.md) |
+| Overpass-the-Hash | Core | [Overpass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Overpass-the-Hash.md) |
 | Pass-the-Ticket (PtT) | Core | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
 | Silver Ticket | Additional | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
 | Golden Ticket | Additional | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
@@ -39,8 +39,8 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 
 | Technique | Priority | Current reference |
 |---|---|---|
-| WinRM / WinRS | Core | [WinRM](./04-Lateral-Movement.md#4-winrm) |
-| PsExec-style service execution over SMB | Core | [WMI and service-based remote execution](./04-Lateral-Movement.md#6-wmi-and-service-based-remote-execution) |
+| WinRM / WinRS | Core | [WinRM / WinRS](./Attacks/Lateral-Movement/WinRM-and-WinRS.md) |
+| PsExec-style service execution over SMB | Core | [SMB PsExec-style](./Attacks/Lateral-Movement/SMB-PsExec.md) / [WMI](./Attacks/Lateral-Movement/WMI-Remote-Execution.md) |
 | WMI remote execution | Core | [WMI and service-based remote execution](./04-Lateral-Movement.md#6-wmi-and-service-based-remote-execution) |
 | DCOM remote execution | Additional | [WMI and service-based remote execution](./04-Lateral-Movement.md#6-wmi-and-service-based-remote-execution) |
 
@@ -48,10 +48,10 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 
 | Attack / technique | Priority | Current reference |
 |---|---|---|
-| AD ACL Abuse: GenericAll, GenericWrite, WriteDACL and WriteOwner | Core | [ACL misconfigurations](./05-Domain-Privilege-Escalation.md#3-acl-misconfigurations) |
+| AD ACL Abuse: GenericAll, GenericWrite, WriteDACL and WriteOwner | Core | [AD ACL Abuse](./Attacks/Domain-Privilege-Escalation/ACL-Abuse.md) |
 | ForceChangePassword abuse | Core · ACL sub-technique | [ACL misconfigurations](./05-Domain-Privilege-Escalation.md#3-acl-misconfigurations) |
-| Group membership abuse (for example, AddMember) | Core · ACL sub-technique | [Group membership and delegated administration](./05-Domain-Privilege-Escalation.md#4-group-membership-and-delegated-administration) |
-| GPO permission abuse | Additional | [Group Policy Objects](./05-Domain-Privilege-Escalation.md#5-group-policy-objects-gpos) |
+| Group membership abuse (for example, AddMember) | Core · ACL sub-technique | [AD ACL Abuse](./Attacks/Domain-Privilege-Escalation/ACL-Abuse.md) |
+| GPO permission abuse | Additional | [GPO Abuse](./Attacks/Domain-Privilege-Escalation/GPO-Abuse.md) |
 
 ## 5. Windows post-foothold privilege escalation
 
@@ -59,11 +59,11 @@ These are Windows host privilege-escalation techniques, not attacks against the 
 
 | Technique | Priority | Current reference |
 |---|---|---|
-| Windows service misconfiguration | Core | [Services](../Windows/06-Privilege-Escalation.md#3-services) |
+| Windows service misconfiguration | Core | [Service Misconfiguration](../Windows/Attacks/Privilege-Escalation/Service-Misconfiguration.md) |
 | Service DACL abuse (SERVICE_CHANGE_CONFIG, start/stop rights and related permissions) | Core | [Services](../Windows/06-Privilege-Escalation.md#3-services) |
-| Built-in privileged group abuse (Server Operators, Backup Operators, Print Operators) | Core | [User rights and built-in groups](../Windows/06-Privilege-Escalation.md#2-check-user-rights-and-built-in-groups) |
+| Built-in privileged group abuse (Server Operators, Backup Operators, Print Operators) | Core | [Privileged Groups](../Windows/Attacks/Privilege-Escalation/Privileged-Groups.md) / [Token Privileges](../Windows/Attacks/Privilege-Escalation/Token-Privileges.md) |
 | Windows token privilege abuse (for example, SeBackupPrivilege, SeRestorePrivilege and SeImpersonatePrivilege) | Core | [User rights and built-in groups](../Windows/06-Privilege-Escalation.md#2-check-user-rights-and-built-in-groups) |
-| Scheduled task abuse | Core | [Scheduled tasks](../Windows/06-Privilege-Escalation.md#4-scheduled-tasks-and-startup) |
+| Scheduled task abuse | Core | [Scheduled Task Abuse](../Windows/Attacks/Privilege-Escalation/Scheduled-Task-Abuse.md) |
 
 ## Dedicated guide layout as pages are written
 
@@ -82,7 +82,7 @@ Windows/
     └── Privilege-Escalation/
 ~~~
 
-The current overview guides remain useful as workflow and reference material. Dedicated attack pages will hold the detailed procedure rather than duplicating the same material across multiple files.
+The current overview guides remain useful as workflow and reference material. Dedicated attack pages hold the practical commands and procedure.
 
 ## Required structure for every dedicated attack guide
 
