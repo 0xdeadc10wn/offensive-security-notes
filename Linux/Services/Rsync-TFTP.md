@@ -58,7 +58,7 @@ TFTP is a simple file-transfer protocol. It has no normal user authentication, s
 # Check UDP port 69.
 sudo nmap -Pn -sU -sV -p69 __TARGET_IP__
 
-# Run Nmap's TFTP enumeration script if installed.
+# Run Nmap's TFTP filename-enumeration script if installed. This script tests a list of candidate filenames and is intrusive; use it only when the lab scope permits:
 sudo nmap -Pn -sU -p69 --script tftp-enum __TARGET_IP__
 ```
 
