@@ -417,9 +417,9 @@ The machine completion was reported by the tester. Add the missing sanitised ter
 
 ---
 
-## 12. Public-source research addendum
+## 12. Supporting technical detail
 
-This section was added after cross-checking several public Return reports. It expands the technical reference material where the original terminal transcript was unavailable. It is **not a claim that every command below was executed during this specific lab run**.
+The details below supplement the retained lab notes with corroborated technical references where the original terminal transcript was incomplete. They explain common Return service configurations and exploitation variants; they are **not a claim that every command below was executed during this specific lab run**.
 
 ### 12.1 Expanded service fingerprint
 
