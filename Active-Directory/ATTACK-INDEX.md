@@ -19,8 +19,8 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 | Credential Hunting | Core | [Credential Hunting](./Attacks/Credential-Attacks/Credential-Hunting.md) |
 | Group Policy Preferences (GPP) Password Extraction | Additional | [GPP Password Extraction](./Attacks/Credential-Attacks/GPP-Password-Extraction.md) |
 | Cached Credential Discovery | Additional | [Cached Credential Discovery](../Windows/Attacks/Credential-Discovery/Cached-Credentials.md) |
-| LLMNR/NBT-NS Poisoning and NetNTLM Capture | Additional | [NTLM Relay](./Attacks/Credential-Attacks/NTLM-Relay.md) |
-| NTLM Relay | Additional | [NTLM relay prerequisites](./03-Authentication-Attacks.md#6-ntlm-relay-prerequisites-not-assumptions) |
+| LLMNR/NBT-NS Poisoning and NetNTLM Capture | Additional | [LLMNR/NBT-NS Capture](./Attacks/Credential-Attacks/LLMNR-NBTNS-Capture.md) |
+| NTLM Relay | Additional | [NTLM Relay](./Attacks/Credential-Attacks/NTLM-Relay.md) |
 | LDAP Pass-Back from AD-integrated applications | Additional · Return-derived | [LDAP Pass-Back](./Attacks/Credential-Attacks/LDAP-Pass-Back.md) |
 | DCSync | Core · Requires replication rights | [DCSync](./Attacks/Credential-Attacks/DCSync.md) |
 | NTDS.dit extraction through a Volume Shadow Copy | Additional | [NTDS.dit via VSS](./Attacks/Credential-Attacks/NTDS-dit-VSS.md) |
@@ -31,9 +31,9 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 |---|---|---|
 | Pass-the-Hash (PtH) | Core | [Pass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Hash.md) |
 | Overpass-the-Hash | Core | [Overpass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Overpass-the-Hash.md) |
-| Pass-the-Ticket (PtT) | Core | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
-| Silver Ticket | Additional | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
-| Golden Ticket | Additional | [Kerberos core concepts](./02-Kerberos.md#1-core-concepts) |
+| Pass-the-Ticket (PtT) | Core | [Pass-the-Ticket](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Ticket.md) |
+| Silver Ticket | Additional | [Golden and Silver Tickets](./Attacks/Hash-and-Ticket-Attacks/Golden-and-Silver-Tickets.md) |
+| Golden Ticket | Additional | [Golden and Silver Tickets](./Attacks/Hash-and-Ticket-Attacks/Golden-and-Silver-Tickets.md) |
 
 ## 3. Lateral movement and remote execution
 
@@ -41,15 +41,15 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 |---|---|---|
 | WinRM / WinRS | Core | [WinRM / WinRS](./Attacks/Lateral-Movement/WinRM-and-WinRS.md) |
 | PsExec-style service execution over SMB | Core | [SMB PsExec-style](./Attacks/Lateral-Movement/SMB-PsExec.md) / [WMI](./Attacks/Lateral-Movement/WMI-Remote-Execution.md) |
-| WMI remote execution | Core | [WMI and service-based remote execution](./04-Lateral-Movement.md#6-wmi-and-service-based-remote-execution) |
-| DCOM remote execution | Additional | [WMI and service-based remote execution](./04-Lateral-Movement.md#6-wmi-and-service-based-remote-execution) |
+| WMI remote execution | Core | [WMI Remote Execution](./Attacks/Lateral-Movement/WMI-Remote-Execution.md) |
+| DCOM remote execution | Additional | [DCOM Remote Execution](./Attacks/Lateral-Movement/DCOM-Remote-Execution.md) |
 
 ## 4. Domain privilege escalation and delegated permissions
 
 | Attack / technique | Priority | Current reference |
 |---|---|---|
 | AD ACL Abuse: GenericAll, GenericWrite, WriteDACL and WriteOwner | Core | [AD ACL Abuse](./Attacks/Domain-Privilege-Escalation/ACL-Abuse.md) |
-| ForceChangePassword abuse | Core · ACL sub-technique | [ACL misconfigurations](./05-Domain-Privilege-Escalation.md#3-acl-misconfigurations) |
+| ForceChangePassword abuse | Core · ACL sub-technique | [AD ACL Abuse](./Attacks/Domain-Privilege-Escalation/ACL-Abuse.md) |
 | Group membership abuse (for example, AddMember) | Core · ACL sub-technique | [AD ACL Abuse](./Attacks/Domain-Privilege-Escalation/ACL-Abuse.md) |
 | GPO permission abuse | Additional | [GPO Abuse](./Attacks/Domain-Privilege-Escalation/GPO-Abuse.md) |
 
@@ -60,9 +60,9 @@ These are Windows host privilege-escalation techniques, not attacks against the 
 | Technique | Priority | Current reference |
 |---|---|---|
 | Windows service misconfiguration | Core | [Service Misconfiguration](../Windows/Attacks/Privilege-Escalation/Service-Misconfiguration.md) |
-| Service DACL abuse (SERVICE_CHANGE_CONFIG, start/stop rights and related permissions) | Core | [Services](../Windows/06-Privilege-Escalation.md#3-services) |
+| Service DACL abuse (SERVICE_CHANGE_CONFIG, start/stop rights and related permissions) | Core | [Service DACL Abuse](../Windows/Attacks/Privilege-Escalation/Service-DACL-Abuse.md) |
 | Built-in privileged group abuse (Server Operators, Backup Operators, Print Operators) | Core | [Privileged Groups](../Windows/Attacks/Privilege-Escalation/Privileged-Groups.md) / [Token Privileges](../Windows/Attacks/Privilege-Escalation/Token-Privileges.md) |
-| Windows token privilege abuse (for example, SeBackupPrivilege, SeRestorePrivilege and SeImpersonatePrivilege) | Core | [User rights and built-in groups](../Windows/06-Privilege-Escalation.md#2-check-user-rights-and-built-in-groups) |
+| Windows token privilege abuse (for example, SeBackupPrivilege, SeRestorePrivilege and SeImpersonatePrivilege) | Core | [Token Privileges](../Windows/Attacks/Privilege-Escalation/Token-Privileges.md) |
 | Scheduled task abuse | Core | [Scheduled Task Abuse](../Windows/Attacks/Privilege-Escalation/Scheduled-Task-Abuse.md) |
 
 ## Dedicated guide layout as pages are written
