@@ -1,6 +1,6 @@
 # Command and Placeholder Style Guide
 
-This guide explains how to read the command examples in the Windows and Active Directory notes.
+This guide explains how to read the command examples across the Linux, Windows and Active Directory notes.
 
 ## 1. Placeholders: values you must replace
 
@@ -12,7 +12,7 @@ Every value that the reader must supply is written between double underscores.
 | `__DC_IP__` | IP address of the Domain Controller |
 | `__DOMAIN_FQDN__` | Full DNS domain name, for example corp.example.local |
 | `__DOMAIN_DN__` | LDAP domain name, for example DC=corp,DC=example,DC=local |
-| __APP_DIRECTORY__ | Directory path of the application being inspected |
+| `__APP_DIRECTORY__` | Directory path of the application being inspected |
 | `__USERNAME__` | Account name being used |
 | `__PASSWORD__` | Account password, only where the example requires one |
 | `__USER_LIST_FILE__` | File containing usernames, one per line |
@@ -24,7 +24,7 @@ Every value that the reader must supply is written between double underscores.
 | `__FILE_PATH__` | Full path to a file |
 | `__DIRECTORY_PATH__` | Full path to a directory |
 | `__PORT__` | Port number |
-| `__PORT_LIST__` | Comma-separated list of port numbers |
+| `__PORT_LIST__` | Comma-separated list of port numbers |\n| `__TCP_PORT_LIST__` | Comma-separated list of TCP ports discovered during enumeration |\n| `__TARGET_HOST__` | Target hostname or FQDN, when a protocol requires a name rather than an IP |\n| `__USER_LIST_FILE__` | Path to a newline-separated username list |\n| `__MAILBOX_USER__` | Mail-server account name; not automatically a Linux account |\n| `__MAILBOX_PASSWORD__` | Password for a mail-server account |\n| `__DB_USER__` | Database account name |\n| `__DATABASE_NAME__` | Database/schema name |\n| `__MODULE_NAME__` | Rsync module name discovered from the server |\n| `__EXPORT_PATH__` | NFS export path returned by enumeration |\n| `__COMMUNITY__` | SNMP community string provided or discovered within an authorised lab |\n| `__SERVICE_NAME__` | Local service or systemd unit name |\n| `__COMMAND_NAME__` | Executable name to resolve through PATH |
 
 Replace the complete placeholder, including both pairs of underscores. Do not include the underscores in the real value.
 
@@ -138,3 +138,18 @@ Run exit at the CMD prompt to return to the PowerShell prompt. The command after
 
 The dual-shell requirement applies to commands executed on Windows. Kali/Linux commands, Impacket, NetExec, BloodHound and other external tools do not need artificial PowerShell or CMD equivalents. Explain which machine and shell each command runs on.
 
+
+## 7. Linux command coverage
+
+Linux service guides label commands as Kali/Linux or as commands entered inside a protocol client (for example, SMTP, POP3, IMAP, Redis or a database shell). Interactive protocol commands are not shell commands and should be shown in their own text blocks.
+
+For Linux examples:
+
+- Explain the purpose of every important tool and flag.
+- Distinguish target-side commands from commands executed on Kali.
+- Mark values to replace with double-underscore placeholders.
+- Explain meaningful protocol response codes or output fields.
+- Include a safe enumeration command before any state-changing operation.
+- Prefer read-only inspection first; clearly label actions that change passwords, create accounts, send messages, mount filesystems or modify remote state.
+
+A Linux tool does not need a Windows PowerShell/CMD equivalent. Do not invent cross-platform equivalents when the protocols or tool capabilities differ.
