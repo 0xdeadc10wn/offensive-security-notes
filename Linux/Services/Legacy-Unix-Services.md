@@ -43,7 +43,7 @@ Finger may disclose account names, login state, idle time or other user informat
 
 Ident is not a general username-dump service. It answers a query about the owner of a particular TCP connection between two ports.
 
-Use Nmap service detection and the `auth-owners` script when there is a relevant connection to investigate:
+Use Nmap service detection and the `auth-owners` script when there is a relevant TCP connection to investigate. The script's usefulness depends on having a connection tuple it can query:
 
 ```bash
 # Identify ident service and attempt to associate existing connections with local users.
@@ -63,10 +63,10 @@ These protocols may rely on legacy host-based trust such as `/etc/hosts.equiv` o
 
 ```bash
 # Attempt rlogin only when the service is confirmed and the lab permits it.
-rlogin __TARGET_IP__ -l __USERNAME__
+rlogin -l __USERNAME__ __TARGET_IP__
 
 # Show client syntax for remote shell execution.
-rsh --help
+man rsh
 ```
 
 Do not assume a username alone is sufficient. Trust configuration, source host, reserved source ports and server policy affect authentication. Avoid guessing credentials or attempting trust abuse outside scope.
