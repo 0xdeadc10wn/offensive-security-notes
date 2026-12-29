@@ -13,7 +13,6 @@ groups
 
 # Identify the current account and shell.
 whoami
-whoami -a 2>/dev/null || true
 echo "$SHELL"
 
 # Identify host and OS details.
