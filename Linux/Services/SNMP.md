@@ -18,7 +18,7 @@ SNMPv1 and SNMPv2c commonly use community strings. SNMPv3 supports user-based au
 sudo nmap -Pn -sU -sV -p161,162 __TARGET_IP__
 
 # Run Nmap SNMP information scripts.
-sudo nmap -Pn -sU -p161 --script 'snmp-*' __TARGET_IP__
+sudo nmap -Pn -sU -p161 --script snmp-info,snmp-sysdescr __TARGET_IP__
 ```
 
 ## 2. Query standard information with snmpwalk
