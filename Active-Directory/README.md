@@ -12,7 +12,7 @@ Practical Active Directory enumeration and attack-path notes for authorised labs
 
 ## Attack catalogue
 
-Use the [Active Directory Attack Index](./ATTACK-INDEX.md) as the central checklist of techniques to learn and practise. It separates core OSCP-focused topics from additional techniques and links to the current reference material. Dedicated attack guides will be added incrementally rather than as empty placeholders.
+Use the [Active Directory Attack Index](./ATTACK-INDEX.md) as the central checklist of techniques to learn and practise. It separates core OSCP-focused topics from additional techniques and links to individual command-focused attack guides under `Attacks/`. Use the index as the study checklist, then open the corresponding guide for enumeration, primary and alternative commands, parameter explanations, verification and troubleshooting.
 
 ## Command format
 
