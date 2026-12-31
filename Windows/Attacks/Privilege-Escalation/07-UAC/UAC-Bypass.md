@@ -1,83 +1,124 @@
-# Windows UAC Assessment
+# Windows UAC Assessment and Bypass
 
-## Objective
+## What this technique means
 
-Determine whether the current account is already a local administrator running with a filtered token, and understand whether UAC is relevant to the current privilege-escalation path.
+User Account Control (UAC) helps stop programs from silently using administrative rights.
 
-## Minimal theory
+A local user who belongs to the Administrators group commonly receives a filtered token for normal activity. When that user approves elevation, Windows can start a process with a full administrative token.
 
-User Account Control (UAC) helps limit the privileges of processes. A local administrator commonly receives a filtered token for normal activity and can use elevation to obtain a full administrative token.
+A UAC bypass normally targets this filtered-token boundary. It does **not** usually turn a standard user into a local administrator.
 
-A UAC bypass does not normally turn a standard user into an administrator. UAC bypass techniques generally require an existing local-administrator context and target the elevation prompt/token-filtering boundary.
-
-Do not confuse UAC bypass with an ordinary standard-user-to-administrator escalation.
-
-## 1. Check group membership and token integrity
+## 1. Check the current user and token
 
 **PowerShell**
-
 ~~~powershell
-# Display the current identity, groups and privileges.
+# Show the current identity, groups and privileges.
 whoami.exe /all
-# Display the current process identity.
+
+# Show the current process identity.
 [Security.Principal.WindowsIdentity]::GetCurrent().Name
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Display the current identity, groups and privileges.
+REM Show the current identity, groups and privileges.
 whoami /all
-REM Display only group membership from the current token.
+
+REM Show group membership and group attributes.
 whoami /groups
+
+REM Show token privileges.
+whoami /priv
 ~~~
 
-In whoami /groups output, look for the local Administrators SID S-1-5-32-544 and the mandatory integrity label. A filtered token may show the Administrators group as deny-only rather than enabled for normal access.
+Look for:
+
+- The local Administrators group SID: S-1-5-32-544.
+- The mandatory integrity label in whoami /groups.
+- Whether the Administrators group is enabled or marked as deny-only.
+
+Common integrity labels include Medium and High. A normal, non-elevated administrator process commonly runs with a filtered token at Medium integrity. An elevated administrator process commonly runs at High integrity.
 
 ## 2. Check UAC policy
 
 **PowerShell**
-
 ~~~powershell
-# Read the machine UAC policy values.
+# Read the main UAC policy values.
 Get-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System' |
     Select-Object EnableLUA, ConsentPromptBehaviorAdmin, PromptOnSecureDesktop
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Read the machine UAC policy values.
+REM Read the main UAC policy values.
 reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System"
 ~~~
 
+These values describe system policy. They do not prove that a particular bypass technique will work.
+
 ## 3. Decide whether UAC is relevant
 
-- If the current user is not a local administrator, investigate ordinary privilege-escalation vectors first.
-- If the current user is a local administrator with a filtered token, UAC may affect access to protected resources.
-- If the process already has a high-integrity administrative token, UAC bypass may not be needed.
-- A UAC policy value alone does not prove that a particular bypass works.
+| Current context | Next step |
+|---|---|
+| Standard user, not a local administrator | Focus on normal local privilege-escalation vectors first. |
+| Member of local Administrators with a filtered token | UAC may limit access to protected resources. Check whether an applicable bypass exists. |
+| Process already has a High-integrity administrative token | A UAC bypass may not be needed for that process. |
+| Running as SYSTEM | UAC is not normally the barrier being investigated. |
 
-## 4. Command breakdown
+A bypass technique must match the target's Windows build, configuration and patch level. Many public bypasses work only under specific conditions.
+
+## 4. What to verify before testing a bypass
+
+- The current account is already a member of local Administrators.
+- The current process is using a filtered token.
+- The exact Windows build and architecture are known.
+- The technique's required registry settings, trusted binaries or application behaviour exist.
+- The technique is not blocked by the target's configuration or security controls.
+- The result is a High-integrity administrative process, not just another process running as the same standard user.
+
+Use UAC bypass research only in an authorised lab. Do not disable UAC as a shortcut during enumeration.
+
+## 5. Command breakdown
 
 | Command or part | Meaning |
 |---|---|
-| whoami /all | Displays current user, groups and token privileges. |
-| whoami /groups | Displays groups and their attributes in the current token. |
-| WindowsIdentity.GetCurrent() | Returns the current process identity through .NET. |
+| whoami /all | Displays the current user, groups and privileges. |
+| whoami /groups | Displays group SIDs and attributes in the current token. |
+| whoami /priv | Displays privileges and their state. |
+| WindowsIdentity.GetCurrent() | Returns the identity of the current process through .NET. |
 | Get-ItemProperty | Reads registry values. |
-| EnableLUA | UAC enablement policy value. |
+| reg query | Reads registry keys and values from CMD. |
+| EnableLUA | Main UAC enablement policy value. |
 | ConsentPromptBehaviorAdmin | Controls administrator consent behaviour. |
 | PromptOnSecureDesktop | Controls whether consent prompts use the secure desktop. |
 | S-1-5-32-544 | SID for the local Administrators group. |
 
-## 5. Common mistakes
+## 6. Common mistakes
 
-- Calling a standard-user-to-admin technique a UAC bypass.
-- Assuming membership in Administrators means the current process is elevated.
-- Treating a registry setting as proof of exploitability.
-- Ignoring the OS build, patch level and technique-specific prerequisites.
-- Using an old UAC bypass proof of concept without checking whether it applies to the target.
+- Calling a standard-user-to-administrator technique a UAC bypass.
+- Assuming Administrators group membership means the current process is elevated.
+- Treating a registry value as proof that a bypass works.
+- Ignoring the exact Windows build and patch level.
+- Using an old proof of concept without checking its requirements.
+- Claiming success without verifying High integrity and the resulting process token.
+
+## 7. Verify the result
+
+After a lab test, inspect the new process token.
+
+**PowerShell**
+~~~powershell
+[Security.Principal.WindowsIdentity]::GetCurrent().Name
+whoami.exe /groups
+whoami.exe /all
+~~~
+
+**CMD.exe**
+~~~cmd
+whoami
+whoami /groups
+whoami /all
+~~~
 
 ## References
 
