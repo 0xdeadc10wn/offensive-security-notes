@@ -1,110 +1,152 @@
 # Windows Service DACL Abuse
 
-## Objective
+## What this technique means
 
-Determine whether the current user has excessive rights over a Windows service object, such as the ability to change its configuration or control its state.
+A Windows service has a **security descriptor**. Its Discretionary Access Control List (DACL) decides which users and groups can perform actions on the service object.
 
-## Minimal theory
+A weak DACL may let a low-privileged user change a service configuration or control its state. This is separate from permission to modify the service executable on disk.
 
-A service DACL controls which principals can perform actions on the service object. This is separate from the filesystem ACL on the service executable.
+## Conditions to check
 
-Important service rights include:
+- The service runs as a more privileged account, such as LocalSystem.
+- The current user or one of their groups has a relevant service right.
+- The right allows an action that can influence privileged execution.
+- The service can be started or restarted, or another usable trigger exists.
 
-- SERVICE_CHANGE_CONFIG: change service configuration.
-- SERVICE_START: start the service.
-- SERVICE_STOP: stop the service.
-- SERVICE_QUERY_CONFIG: read service configuration.
-- SERVICE_QUERY_STATUS: read service status.
+Rights such as query status or query configuration are usually for reading information. They do not, by themselves, allow configuration changes.
 
-Rights must be interpreted together with the service's run-as account and the operations the current user can actually perform.
-
-## 1. Inspect service configuration and descriptor
+## 1. Identify a candidate service
 
 **PowerShell**
-
 ~~~powershell
-# Show the selected service's account, state and executable path.
+# List service names, run-as accounts, state and configured executable paths.
+Get-CimInstance Win32_Service |
+    Select-Object Name, DisplayName, StartName, State, PathName
+
+# Inspect one service. Replace the placeholder with its internal service name.
 Get-CimInstance Win32_Service -Filter "Name='__SERVICE_NAME__'" |
-    Format-List Name, StartName, State, PathName
-# Ask the Windows service controller to display the service security descriptor.
-sc.exe sdshow __SERVICE_NAME__
+    Format-List Name, StartName, State, PathName, StartMode
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Show the selected service's configuration.
+REM Show all service states.
+sc.exe query state= all
+
+REM Show the selected service configuration and run-as account.
 sc.exe qc __SERVICE_NAME__
-REM Display the service's security descriptor in SDDL form.
-sc.exe sdshow __SERVICE_NAME__
-REM Display the service's current state.
+
+REM Show the selected service's current state.
 sc.exe query __SERVICE_NAME__
 ~~~
 
-There is no direct native PowerShell cmdlet that replaces sc.exe sdshow. PowerShell can run sc.exe as shown above.
+Use the **internal service name**, not the display name, for sc.exe.
 
-## 2. Check effective permissions with AccessChk
-
-AccessChk is a separate Sysinternals utility. It may not be installed on the target.
+## 2. Read the service security descriptor
 
 **PowerShell**
-
 ~~~powershell
-# Run the Sysinternals AccessChk utility from PowerShell.
-.\accesschk.exe -uwcqv "$env:USERNAME" __SERVICE_NAME__
+# Display the service security descriptor in SDDL format.
+sc.exe sdshow __SERVICE_NAME__
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Check service-object permissions for the current user.
-accesschk.exe -uwcqv "%USERNAME%" __SERVICE_NAME__
+REM Display the service security descriptor in SDDL format.
+sc.exe sdshow __SERVICE_NAME__
 ~~~
 
-## 3. Interpret the result
+There is no built-in PowerShell cmdlet that directly replaces sc.exe sdshow. PowerShell can run the same Windows executable.
 
-1. Identify the ACE that applies to the current user or one of their groups.
-2. Determine which service rights that ACE grants.
-3. Confirm the service's run-as account with Win32_Service or sc.exe qc.
-4. Determine whether the allowed operation can influence a privileged execution path.
-5. Check whether the service is running, can be stopped or started, and whether dependencies affect the result.
+SDDL is a compact format for describing security settings. Do not guess what an ACE means from a few letters. Resolve the SID and decode the granted rights before deciding that the service is writable.
 
-Do not infer full control from a partial SDDL string. Decode the ACE and SID before drawing a conclusion.
+## 3. Check effective service permissions with AccessChk
 
-## 4. Important distinctions
+AccessChk is a separate Microsoft Sysinternals utility. It is not built into Windows. Use a trusted copy in the lab.
 
-- Service-object DACL: controls operations on the service itself.
-- Executable file ACL: controls access to the service binary.
-- Parent-directory ACL: may control whether the binary can be replaced or another file created.
-- Registry ACL: may control access to service configuration stored in the registry.
+**PowerShell**
+~~~powershell
+# Check write access to this service for the current account.
+# Replace __CURRENT_ACCOUNT__ with the DOMAIN\User or COMPUTER\User shown by whoami.
+.\accesschk.exe -uwcv "__CURRENT_ACCOUNT__" __SERVICE_NAME__
+~~~
 
-These are different permission layers and should be checked separately.
+**CMD.exe**
+~~~cmd
+REM Check write access to this service for the current account.
+REM Replace __CURRENT_ACCOUNT__ with the DOMAIN\User or COMPUTER\User shown by whoami.
+accesschk.exe -uwcv "__CURRENT_ACCOUNT__" __SERVICE_NAME__
+~~~
 
-## 5. Command breakdown
+You can also check the built-in Users group as a quick lead:
 
-| Command or part | Meaning |
+~~~cmd
+accesschk.exe -uwcv "Users" __SERVICE_NAME__
+~~~
+
+Do not assume that a group name represents every effective permission. Check the actual account and its group membership.
+
+## 4. Understand the AccessChk options
+
+| Part | Meaning |
 |---|---|
-| sc.exe qc | Shows service configuration. |
-| sc.exe sdshow | Shows the service security descriptor as SDDL. |
-| sc.exe query | Shows the service state. |
-| accesschk.exe | Sysinternals tool for checking effective access to Windows objects. |
-| -u | AccessChk: suppresses errors while checking objects. |
-| -w | AccessChk: shows objects where write access is present. |
-| -c | AccessChk: checks a service object. |
-| -q | AccessChk: quiet output. |
-| -v | AccessChk: verbose output with specific rights. |
-| __SERVICE_NAME__ | Replace with the exact internal service name. |
-| %USERNAME% | CMD environment variable containing the current username. |
-| $env:USERNAME | PowerShell environment variable containing the current username. |
+| accesschk.exe | Microsoft Sysinternals tool that reports effective permissions. |
+| -u | Suppresses errors. |
+| -w | Shows objects where write access is present. |
+| -c | Treats the target as a Windows service. |
+| -v | Shows the specific access rights in more detail. |
+| __CURRENT_ACCOUNT__ | Replace with the account shown by whoami, such as DOMAIN\User. |
+| __SERVICE_NAME__ | Replace with the internal service name. |
 
-Check the AccessChk version's help if its output or supported options differ.
+The command intentionally does not use -q. The official AccessChk option list documents -u, -w, -c and -v for this check.
 
-## 6. Troubleshooting
+## 5. Rights that matter
 
-- **AccessChk not found:** Use a trusted Sysinternals copy or inspect the SDDL manually.
-- **Access denied:** The account may not have rights to query the object.
-- **Descriptor is confusing:** Resolve the SID and decode the ACE; do not guess from the letters.
-- **Change is allowed but no escalation follows:** The service may run as a low-privileged account, may not be restartable, or the right may not affect its executable/configuration.
+| Service right | Meaning | Security impact |
+|---|---|---|
+| SERVICE_CHANGE_CONFIG | Change the service configuration. | Important if the service runs with higher privileges. |
+| SERVICE_START | Start the service. | May provide a trigger after a permitted configuration change. |
+| SERVICE_STOP | Stop the service. | May help control the trigger, but is not code execution by itself. |
+| SERVICE_QUERY_CONFIG | Read service configuration. | Information only. |
+| SERVICE_QUERY_STATUS | Read service state. | Information only. |
+
+A generic write result is a lead. Use the verbose output to identify the exact rights. Some rights are powerful only when combined with other conditions.
+
+## 6. Keep the permission layers separate
+
+| Permission layer | What it controls | How to inspect |
+|---|---|---|
+| Service-object DACL | Actions on the service object, such as configuration or state changes | sc.exe sdshow, AccessChk -c |
+| Executable file ACL | Read/write/execute access to the service binary | PowerShell Get-Acl, CMD icacls |
+| Parent-directory ACL | Ability to create, delete or replace files in the directory | PowerShell Get-Acl, CMD icacls |
+| Service registry-key ACL | Access to the service's registry configuration | PowerShell Get-Acl, AccessChk -k |
+
+## 7. Common mistakes
+
+- Treating the ability to query a service as the ability to change it.
+- Confusing the service DACL with the executable's NTFS permissions.
+- Assuming every service write right permits arbitrary command execution.
+- Ignoring the service's run-as account.
+- Forgetting that a configuration change may require a service restart.
+- Assuming a service can be stopped or started just because its configuration can be read.
+
+## 8. Verification
+
+After a lab test, confirm the identity of the process that performed the action.
+
+**PowerShell**
+~~~powershell
+[Security.Principal.WindowsIdentity]::GetCurrent().Name
+whoami.exe /all
+~~~
+
+**CMD.exe**
+~~~cmd
+whoami
+whoami /all
+~~~
+
+A successful sc.exe command only confirms that the service operation succeeded. It does not prove that the resulting process is SYSTEM.
 
 ## References
 
