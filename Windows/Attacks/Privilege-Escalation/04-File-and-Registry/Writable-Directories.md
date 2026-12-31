@@ -1,95 +1,133 @@
-# Writable Directories
+# Windows Writable Directories
 
-## Objective
+## What this technique means
 
-Find directories where the current user can create, replace or modify files that a privileged process later executes or loads.
+A directory is interesting when the current user can create or change files there and a more privileged process later executes or loads those files.
 
-## Minimal theory
+Examples include:
 
-A directory is interesting when a more privileged process uses content from it. Examples include a service executable directory, a scheduled-task script directory, an application plugin directory or a startup folder.
+- A service executable or plugin directory.
+- A scheduled task's script or working directory.
+- An elevated application's plugin or DLL directory.
+- A startup folder processed by a privileged account.
 
-A writable directory by itself does not provide elevation. Identify the privileged consumer and the trigger.
+A writable directory by itself does not provide elevation. You must identify the privileged process that uses it and the event that makes it use the file.
 
-## 1. Inspect a known directory
+## Conditions to check
+
+- The current user has effective write or modify rights on the exact directory.
+- A higher-privileged process uses a file from that directory.
+- The user-controlled file is actually loaded or executed.
+- A trigger exists, such as service start, task execution or logon.
+
+## 1. Inspect a directory
 
 **PowerShell**
-
 ~~~powershell
-# Display permissions on the directory found during enumeration.
+# Read the directory's permissions.
 Get-Acl -LiteralPath '__DIRECTORY_PATH__' | Format-List
-# List files, including hidden items, to understand what the directory contains.
+
+# List its files, including hidden items.
 Get-ChildItem -LiteralPath '__DIRECTORY_PATH__' -Force
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Display permissions on the directory found during enumeration.
+REM Read the directory's permissions.
 icacls "__DIRECTORY_PATH__"
-REM List files, including hidden and system entries.
+
+REM List its files, including hidden and system items.
 dir /a "__DIRECTORY_PATH__"
 ~~~
 
-## 2. Check a specific file and parent path
+## 2. Inspect the file and parent directories
+
+Check the file used by the privileged process and every parent directory that could affect replacement or creation.
 
 **PowerShell**
-
 ~~~powershell
-# Inspect permissions on the executable or script.
+# Inspect permissions on the file.
 Get-Acl -LiteralPath '__FILE_PATH__' | Format-List
+
 # Inspect permissions on its parent directory.
 Get-Acl -LiteralPath '__DIRECTORY_PATH__' | Format-List
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Inspect permissions on the executable or script.
+REM Inspect permissions on the file.
 icacls "__FILE_PATH__"
+
 REM Inspect permissions on its parent directory.
 icacls "__DIRECTORY_PATH__"
 ~~~
 
-## 3. Interpret permissions
+## 3. Check effective write access
 
-Look for effective rights that allow the current user or one of their groups to create, write, modify, replace or delete the relevant file.
+The ACL output must be interpreted with the current user's group memberships and any deny entries.
 
-Important distinctions:
+AccessChk is a separate Microsoft Sysinternals utility. It can help show effective permissions for a specific account.
 
-- Read: view file contents.
-- Read & Execute: read and execute a file.
-- Write: write data or create items where permitted.
-- Modify: includes write and delete capabilities.
-- Full Control: includes permission changes and ownership-related control.
+~~~cmd
+REM Check whether the current account has write access to a directory.
+REM Replace __CURRENT_ACCOUNT__ with the account shown by whoami.
+accesschk.exe -uwd "__CURRENT_ACCOUNT__" "__DIRECTORY_PATH__"
 
-Check inherited ACEs, explicit deny entries, group memberships and parent directory permissions. The displayed ACL is evidence to interpret, not a complete substitute for effective access analysis.
+REM Check whether the current account has write access to a specific file.
+accesschk.exe -uwv "__CURRENT_ACCOUNT__" "__FILE_PATH__"
+~~~
 
-## 4. Common high-value questions
+The -d option restricts the check to directories. The -w option filters for write access, -u suppresses errors and -v shows specific rights.
 
-- Is the directory used by a SYSTEM service?
+## 4. Understand the permission differences
+
+| Permission | Meaning |
+|---|---|
+| Read | Can view file contents. |
+| Read & Execute | Can read and execute a file. |
+| Write | Can write file data or create items where the directory permissions allow it. |
+| Modify | Usually includes reading, writing and deleting. |
+| Full Control | Includes broad control, such as changing permissions. |
+
+The exact effective rights depend on the object's ACL, inherited entries, deny entries and group memberships. A visible Allow entry is not enough on its own.
+
+## 5. Identify the privileged process
+
+Ask these questions:
+
+- Is a SYSTEM service using this directory?
 - Does a scheduled task run a script from this directory?
 - Does an elevated application load plugins or DLLs from it?
-- Is this a per-user startup folder or the all-users startup folder?
+- Which user processes the Startup folder?
 - Does the privileged process execute the file automatically?
-- Can the current user write to the exact directory or only read it?
+- Is the file path controlled by a registry value or configuration file?
 
-## 5. Command breakdown
+If the directory is only used by the current user's own process, it may not provide a privilege increase.
+
+## 6. Command breakdown
 
 | Command or part | Meaning |
 |---|---|
 | Get-Acl | Reads a file or directory security descriptor. |
-| Get-ChildItem -Force | Lists files and includes hidden/system items where supported. |
+| Get-ChildItem -Force | Lists directory contents, including hidden items. |
 | icacls | Displays or modifies file and directory ACLs. |
-| dir /a | Lists files, including hidden and system entries. |
-| __DIRECTORY_PATH__ | Replace with the directory path being assessed. |
-| __FILE_PATH__ | Replace with the full path to the file being assessed. |
+| dir /a | Lists normal, hidden and system entries. |
+| accesschk.exe | Sysinternals utility for checking effective permissions. |
+| -u | Suppresses errors. |
+| -w | Shows objects where write access is present. |
+| -d | Checks directories. |
+| -v | Displays specific access rights. |
+| __DIRECTORY_PATH__ | Replace with the directory being assessed. |
+| __FILE_PATH__ | Replace with the file being assessed. |
+| __CURRENT_ACCOUNT__ | Replace with the account shown by whoami. |
 
-## 6. Troubleshooting
+## 7. Common problems
 
-- **Access denied:** You may lack permission to view the ACL or directory contents.
-- **Write permission shown but file cannot be replaced:** Check file locks, inherited deny entries, ownership and the exact operation being attempted.
-- **Directory is writable but no escalation:** Identify what privileged process consumes its contents and when.
+- **Access denied:** You may not have permission to view the ACL or list the directory.
+- **Write permission shown but file cannot be replaced:** Check file locks, inherited deny entries, ownership and the exact operation.
+- **Directory is writable but no escalation occurs:** Identify the privileged process that uses its contents and when it runs.
 - **Only a user-level process uses the directory:** It may not create a privilege increase.
+- **File is writable but parent directory is not:** The user may be able to modify the file but may not be able to replace or delete it.
 
 ## Related guides
 
@@ -102,3 +140,4 @@ Check inherited ACEs, explicit deny entries, group memberships and parent direct
 
 - [Microsoft: icacls](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls)
 - [Microsoft: Get-Acl](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-acl)
+- [Microsoft Sysinternals: AccessChk](https://learn.microsoft.com/en-us/sysinternals/downloads/accesschk)
