@@ -1,100 +1,160 @@
 # Windows Service DLL Hijacking
 
-## Objective
+## What this technique means
 
-Identify a privileged Windows service that may load a DLL from a location the current user can influence.
+A Windows service may load DLL files while it starts or while it performs a task. If the service searches a directory the current user can write to, the user may be able to influence which DLL the service loads.
 
-## Minimal theory
+This is different from replacing the service EXE. The target here is a DLL loaded by a privileged service process.
 
-A service executable may load DLLs by name rather than using a fully qualified path. Windows DLL search behaviour can cause a DLL to be loaded from a directory searched by the process. If a privileged service searches a user-writable location before the legitimate DLL is found, a lower-privileged user may be able to influence the library that loads.
+A missing DLL message is only a lead. You must confirm the actual DLL name, search locations, service identity and load behaviour.
 
-This is a service-focused form of DLL hijacking. It is different from replacing the service executable.
+## Conditions to check
 
-A missing-DLL event alone does not prove hijacking. Confirm the actual search path, process identity, directory ACL and load behaviour.
+- The service runs as SYSTEM or another privileged account.
+- The service requests a DLL by name or uses a search method that can reach a user-writable directory.
+- The current user can create or replace the requested DLL in that directory.
+- The DLL is compatible with the service process and expected exports/dependencies.
+- The service loads the DLL again through a trigger the tester can reproduce.
 
 ## 1. Identify candidate services
 
 **PowerShell**
-
 ~~~powershell
-# List services with their executable paths and run-as accounts.
+# List service names, run-as accounts and executable paths.
 Get-CimInstance Win32_Service |
     Select-Object Name, State, StartName, PathName
-# List running processes with executable paths.
+
+# List running processes with their IDs and executable paths.
 Get-Process | Select-Object Id, ProcessName, Path
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
 REM List service executable paths and run-as accounts.
 wmic service get Name,State,StartName,PathName
-REM List running processes with process IDs and executable paths.
+
+REM List running processes and process IDs.
 tasklist /v
 ~~~
 
-WMIC may be unavailable. Use PowerShell CIM if it is not installed. tasklist /v does not always show full executable paths; use PowerShell or a trusted process-inspection tool when needed.
+WMIC may be unavailable. Use PowerShell CIM when necessary. tasklist /v may not show a full executable path; use PowerShell or a trusted process-inspection tool when needed.
 
-## 2. Inspect application directories and DLLs
+## 2. Identify the application directory
+
+Use the service PathName as the starting point. Separate the executable path from its arguments, then inspect the relevant installation directory.
 
 **PowerShell**
-
 ~~~powershell
-# List DLL files in the identified application directory.
+# List DLL files under the identified application directory.
 Get-ChildItem -LiteralPath '__APP_DIRECTORY__' -Filter '*.dll' -File -Recurse -Force -ErrorAction SilentlyContinue |
     Select-Object FullName, Length, LastWriteTime
-# Check permissions on a directory that the process may search.
+
+# Inspect permissions on a directory that may be searched.
 Get-Acl -LiteralPath '__SEARCH_DIRECTORY__' | Format-List
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM List DLL files in the identified application directory.
+REM List DLL files under the identified application directory.
 dir /a /s /b "__APP_DIRECTORY__\*.dll"
-REM Check permissions on a possible DLL search directory.
+
+REM Inspect permissions on a possible DLL search directory.
 icacls "__SEARCH_DIRECTORY__"
 ~~~
 
-## 3. Confirm the load behaviour
+Do not assume that every directory in the application folder is searched. Confirm the actual search behaviour.
 
-Use a trusted process-monitoring tool in an authorised lab to observe DLL load attempts and the paths searched by the service. Look for a DLL name that is requested and a search location that is writable by the current user.
+## 3. Confirm which DLL the service tries to load
 
-Record:
+Use Microsoft Sysinternals Process Monitor in an authorised lab.
 
-- Service process and run-as account.
-- DLL name requested.
-- Actual search order and searched directories.
-- Whether the legitimate DLL is found.
-- Whether a searched directory is writable.
-- Whether the service will load the DLL again under the privileged identity.
+Suggested filters:
 
-Do not infer the search order from a generic example. It depends on the application, Windows configuration and API used.
+1. Process Name is the service executable.
+2. Path ends with .dll.
+3. Include file-system activity such as CreateFile and image-loading activity such as Load Image.
+4. Look for a DLL request that first returns NAME NOT FOUND and is later loaded from a directory the current user can write to.
 
-## 4. Command breakdown
+A missing-DLL event alone is not enough. The important evidence is that the service searches a user-writable location and then loads the DLL from there.
+
+Process Monitor is an external Sysinternals tool. There is no built-in CMD or PowerShell command that gives the same live view of failed DLL searches.
+
+## 4. Check the search directory permissions
+
+**PowerShell**
+~~~powershell
+# Read permissions on the directory confirmed by Process Monitor.
+Get-Acl -LiteralPath '__SEARCH_DIRECTORY__' | Format-List
+~~~
+
+**CMD.exe**
+~~~cmd
+REM Read permissions on the directory confirmed by Process Monitor.
+icacls "__SEARCH_DIRECTORY__"
+~~~
+
+You need effective permission to create or replace a file in the directory. Check inherited entries, deny entries and group membership.
+
+For an effective-access check, use AccessChk:
+
+~~~cmd
+accesschk.exe -uwd "__CURRENT_ACCOUNT__" "__SEARCH_DIRECTORY__"
+~~~
+
+AccessChk is a separate Sysinternals utility. Replace __CURRENT_ACCOUNT__ with the account shown by whoami.
+
+## 5. Validate the conditions
+
+Before testing, confirm:
+
+- The service process runs as a privileged identity.
+- The requested DLL name is known exactly.
+- The user-writable directory is part of the actual search path.
+- The service can load a DLL from that location.
+- The DLL architecture matches the service process.
+- Any required DLL exports and dependencies are understood.
+- The service can be restarted or the relevant code path can be triggered.
+
+A DLL with the right name but the wrong architecture or missing required exports may fail to load or cause the service to crash.
+
+## 6. Command breakdown
 
 | Command or part | Meaning |
 |---|---|
-| Get-CimInstance Win32_Service | Lists service configuration through CIM. |
-| Get-Process | Lists processes and their properties. |
+| Get-CimInstance Win32_Service | Reads service configuration through CIM. |
+| StartName | Account used by the service. |
+| PathName | Service executable command line and arguments. |
+| Get-Process | Lists running processes and their properties. |
 | tasklist /v | Lists processes with verbose details. |
-| Get-ChildItem -Filter '*.dll' -Recurse | Finds DLL files under the selected directory. |
-| Get-Acl | Reads a directory security descriptor. |
+| Get-ChildItem -Filter '*.dll' -Recurse | Finds DLL files below the selected directory. |
 | dir /a /s /b | Lists files recursively, including hidden entries, in bare format. |
-| icacls | Displays file and directory ACLs. |
+| Get-Acl | Reads a directory security descriptor. |
+| icacls | Displays file and directory permissions. |
+| accesschk.exe -uwd | Checks effective write access to a directory. |
 | __APP_DIRECTORY__ | Replace with the service application's installation directory. |
 | __SEARCH_DIRECTORY__ | Replace with the directory confirmed to be in the DLL search path. |
+| __CURRENT_ACCOUNT__ | Replace with the account shown by whoami. |
 
-## 5. Common mistakes
+## 7. Common mistakes
 
 - Treating any missing DLL as exploitable.
 - Assuming every application uses the same DLL search order.
 - Checking only the DLL file and not its parent directory.
-- Ignoring whether the process runs as SYSTEM or another privileged account.
-- Forgetting that a service may not reload the DLL until restart or another trigger.
-- Confusing service binary replacement with DLL hijacking.
+- Checking a directory the process never searches.
+- Ignoring whether the service runs as SYSTEM or another privileged account.
+- Forgetting that a service may need a restart before it loads the DLL again.
+- Ignoring process architecture and DLL dependencies.
+- Confusing service executable replacement with DLL hijacking.
+
+## Related guides
+
+- [Service misconfiguration](./Service-Misconfiguration.md)
+- [Service DACL abuse](./Service-DACL-Abuse.md)
+- [General DLL hijacking](../05-DLL-Hijacking/DLL-Hijacking.md)
 
 ## References
 
 - [Microsoft: Dynamic-link library search order](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order)
 - [Microsoft: LoadLibrary](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryw)
+- [Microsoft Sysinternals: Process Monitor](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon)
+- [Microsoft Sysinternals: AccessChk](https://learn.microsoft.com/en-us/sysinternals/downloads/accesschk)
