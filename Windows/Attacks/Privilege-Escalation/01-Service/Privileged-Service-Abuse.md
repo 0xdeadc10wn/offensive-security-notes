@@ -22,7 +22,28 @@ A web login or API response does not itself prove command execution. Confirm the
 
 ## 1. Correlate external and local enumeration
 
-From Kali/Linux, note unusual ports and fingerprint the application. For example, use Nmap version detection and an HTTP title/headers check against the discovered port. These commands run on Kali, not on Windows.
+From Kali/Linux, note unusual ports and fingerprint the application. Non-standard ports matter too: do not stop at common ports such as 80 and 443.
+
+**Kali/Linux**
+
+~~~bash
+# Identify the service and version on one discovered TCP port.
+nmap -Pn -sV -sC -p __PORT__ __TARGET_IP__
+# Request a web page and display response headers.
+curl -k -i https://__TARGET_IP__:__PORT__/
+~~~
+
+| Command or part | Meaning |
+|---|---|
+| nmap | Network scanner used to identify open ports and service versions. |
+| -Pn | Skips host discovery and scans the target as online. |
+| -sV | Attempts to identify service names and versions. |
+| -sC | Runs Nmap's default discovery scripts. |
+| -p __PORT__ | Scans only the selected port; replace __PORT__ with the discovered port number. |
+| __TARGET_IP__ | Replace with the target IP address. |
+| curl | Sends an HTTP/HTTPS request. |
+| -k | Allows a TLS connection when the certificate is not trusted by the local system. |
+| -i | Includes HTTP response headers in the output. |
 
 After obtaining a Windows shell, inventory services and listening ports.
 
@@ -103,12 +124,17 @@ Select-String -Path '__CONFIG_FILE__' -Pattern '(?i)password|token|api.?key|allo
 
 ~~~cmd
 REM Find common configuration and script files under the identified application directory.
-dir /a /s /b "__APP_DIRECTORY__\*.ini" "__APP_DIRECTORY__\*.config" "__APP_DIRECTORY__\*.xml" "__APP_DIRECTORY__\*.json" "__APP_DIRECTORY__\*.ps1" "__APP_DIRECTORY__\*.bat"
+dir /a /s /b "__APP_DIRECTORY__\*.ini"
+dir /a /s /b "__APP_DIRECTORY__\*.config"
+dir /a /s /b "__APP_DIRECTORY__\*.xml"
+dir /a /s /b "__APP_DIRECTORY__\*.json"
+dir /a /s /b "__APP_DIRECTORY__\*.ps1"
+dir /a /s /b "__APP_DIRECTORY__\*.bat"
 REM Search a known configuration file for likely setting names.
 findstr /spin /i "password token api-key allowed-host bind listen" "__CONFIG_FILE__"
 ~~~
 
-CMD's dir wildcard handling can vary for multiple patterns. Run one pattern at a time if the command does not list all requested extensions. PowerShell Select-String is more flexible for text and regular-expression searches.
+PowerShell Select-String is more flexible for text and regular-expression searches. CMD dir is shown one pattern at a time to avoid wildcard ambiguity.
 
 ## 4. Investigate the management interface
 
@@ -123,7 +149,25 @@ Ask these questions:
 7. Does the action execute inside the service process or under a different account?
 8. Are there version-specific restrictions or allowlists?
 
-A loopback-only management interface may still be reachable through an authorised SSH local port forward. That forwarding command is run on Kali/Linux, not in Windows CMD or PowerShell. Keep the local port, remote loopback address and remote service port distinct.
+A loopback-only management interface may still be reachable through an authorised SSH local port forward.
+
+**Kali/Linux: SSH local port forwarding**
+
+~~~bash
+# Forward a local Kali port to a service listening on the Windows target's loopback interface.
+ssh -N -L 127.0.0.1:__LOCAL_PORT__:127.0.0.1:__REMOTE_PORT__ __USERNAME__@__TARGET_IP__
+~~~
+
+| Part | Meaning |
+|---|---|
+| -N | Opens no remote shell; SSH is used only for forwarding. |
+| -L | Creates local port forwarding. |
+| 127.0.0.1:__LOCAL_PORT__ | Local Kali address and port where the forwarded service becomes available. |
+| 127.0.0.1:__REMOTE_PORT__ | Address and port SSH connects to from the remote Windows host. |
+| __USERNAME__ | SSH username accepted by the target. |
+| __TARGET_IP__ | Target SSH server IP address. |
+
+The local and remote port numbers do not have to be the same. The SSH command runs on Kali/Linux, not in Windows CMD or PowerShell.
 
 ## 5. Validate the privilege boundary
 
@@ -137,26 +181,7 @@ Before calling this a privilege escalation, establish:
 
 Do not assume every authenticated admin account is equivalent to Windows Administrator. Application roles and Windows token privileges are separate.
 
-## 6. Command breakdown
-
-| Command or part | Meaning |
-|---|---|
-| Get-CimInstance Win32_Service | Queries Windows service properties. |
-| Where-Object | Filters service objects; here it keeps services whose state is Running. |
-| Get-NetTCPConnection | Lists TCP connections and listeners in structured form. |
-| netstat -ano | CMD utility showing connections/listeners, numeric addresses and owning PIDs. |
-| tasklist /svc | Maps running processes to hosted services. |
-| Get-Process | Lists processes and selected process properties. |
-| Get-ItemProperty | Reads installed-software metadata from registry paths. |
-| Get-ChildItem -Recurse | Lists files below the selected application directory. |
-| Select-String | Searches text files for words or regular expressions. |
-| findstr | CMD text-search utility. |
-| dir /a /s /b | Lists files, including hidden/system entries, recursively and in bare format. |
-| reg query /s | Reads registry keys recursively. |
-| __APP_DIRECTORY__ | Replace with the discovered application installation directory. |
-| __CONFIG_FILE__ | Replace with the full path to a relevant configuration file. |
-
-## 7. Common mistakes
+## 6. Common mistakes
 
 - Searching the whole Windows filesystem before identifying the application.
 - Assuming a non-standard port is automatically vulnerable.
@@ -166,7 +191,7 @@ Do not assume every authenticated admin account is equivalent to Windows Adminis
 - Treating a discovered password as valid without confirming which application/account accepts it.
 - Ignoring version, configuration and access-control restrictions.
 
-## 8. Record the finding
+## 7. Record the finding
 
 ~~~text
 Application:
