@@ -1,99 +1,155 @@
-# Unquoted Windows Service Paths
+# Windows Unquoted Service Paths
 
-## Objective
+## What this technique means
 
-Identify a service executable path that contains spaces but is not enclosed in quotes, then check whether Windows path parsing creates a writable executable location.
+A service stores its executable command line in the ImagePath configuration. If the executable path contains spaces and is not enclosed in quotes, Windows may interpret the command line in an unexpected way while finding the executable.
 
-## Minimal theory
-
-When a service ImagePath contains spaces and the executable path is not quoted, Windows may try more than one candidate path while resolving the executable. A user-writable candidate directory can create an escalation opportunity if the service runs with higher privileges and is started.
-
-A path containing spaces is not enough. You must confirm the exact parsing candidates, existing files, directory permissions, service account and trigger conditions.
-
-## 1. Find service paths
-
-**PowerShell**
-
-~~~powershell
-# List service names, run-as accounts and configured executable paths.
-Get-CimInstance Win32_Service |
-    Select-Object Name, StartName, State, PathName
-~~~
-
-**CMD.exe**
-
-~~~cmd
-REM List service names, run-as accounts and configured executable paths.
-wmic service get Name,StartName,State,PathName
-REM Query a selected service's configuration.
-sc.exe qc __SERVICE_NAME__
-~~~
-
-WMIC is deprecated and may be unavailable. Use the PowerShell CIM command when necessary.
-
-## 2. Identify a candidate
-
-A candidate may look like this:
+Example of a risky-looking path:
 
 ~~~text
-C:\Program Files\Vendor App\Service Folder\service.exe -option
+C:\Program Files\Vendor App\Agent Service\agent.exe -service
 ~~~
 
-If the executable portion is not quoted, Windows may evaluate candidate paths at spaces, depending on the exact command line. Do not simply copy the full command line into an ACL check. First identify the actual executable path and its possible candidates.
+The intended executable is C:\Program Files\Vendor App\Agent Service\agent.exe. Without quotes around the executable path, spaces can create earlier candidate paths during executable resolution.
 
-## 3. Check candidate directories
+This is **not automatically exploitable**. A candidate location must be valid, writable by the current user, and used by a service that runs with higher privileges.
+
+## Conditions to check
+
+- The service executable path contains spaces.
+- The executable path is not correctly quoted.
+- Windows can resolve an earlier candidate executable path.
+- The current user can create or modify the candidate executable.
+- The service runs under a more privileged account.
+- The service can be started again by the user or another reliable trigger.
+
+## 1. Enumerate service paths
 
 **PowerShell**
-
 ~~~powershell
-# Check permissions on each candidate directory identified from the path.
-Get-Acl -LiteralPath 'C:\Program Files\Vendor App' | Format-List
-Get-Acl -LiteralPath 'C:\Program Files' | Format-List
+# List service names, run-as accounts and executable command lines.
+Get-CimInstance Win32_Service |
+    Select-Object Name, DisplayName, StartName, State, StartMode, PathName
 ~~~
 
 **CMD.exe**
-
 ~~~cmd
-REM Check permissions on each candidate directory identified from the path.
-icacls "C:\Program Files\Vendor App"
-icacls "C:\Program Files"
+REM Show one service's executable command line and run-as account.
+sc.exe qc __SERVICE_NAME__
+
+REM Older alternative: list paths and accounts for all services if WMIC is available.
+wmic service get Name,StartName,State,PathName
 ~~~
 
-## 4. What must be true?
+WMIC may not be installed on newer Windows versions. PowerShell CIM is the preferred enumeration method.
 
-- The service path is actually unquoted.
-- The command line has a space before the intended executable.
-- A candidate executable path is valid for Windows path resolution.
-- The current user can create or modify the relevant candidate file.
-- The service runs under a more privileged identity.
-- The service will start or restart under conditions the tester can influence.
+## 2. Identify the unquoted executable path
 
-If any required condition is missing, the path may not be exploitable.
+Inspect the PathName value. Separate the executable from its arguments.
 
-## 5. Command breakdown
+Example:
+
+~~~text
+C:\Program Files\Vendor App\Agent Service\agent.exe -service
+~~~
+
+Here, -service is an argument. The intended executable path is the part ending in agent.exe.
+
+A correctly quoted form would look like:
+
+~~~text
+"C:\Program Files\Vendor App\Agent Service\agent.exe" -service
+~~~
+
+Do not call a path vulnerable just because it contains spaces. It must be unquoted in the stored command line.
+
+## 3. Understand candidate paths
+
+For an unquoted command line with spaces, Windows executable resolution can check candidate executable names at spaces before reaching the intended full path.
+
+For the example above, candidates may include paths such as:
+
+~~~text
+C:\Program.exe
+C:\Program Files\Vendor.exe
+C:\Program Files\Vendor App\Agent.exe
+C:\Program Files\Vendor App\Agent Service\agent.exe
+~~~
+
+The exact candidates depend on the command line and Windows executable-resolution behaviour. Confirm which candidate is actually checked and whether it can be used. Do not assume every example candidate is valid on every target.
+
+## 4. Check permissions on candidate directories
+
+**PowerShell**
+~~~powershell
+# Check each candidate directory identified from the real service path.
+Get-Acl -LiteralPath 'C:\' | Format-List
+Get-Acl -LiteralPath 'C:\Program Files' | Format-List
+Get-Acl -LiteralPath 'C:\Program Files\Vendor App' | Format-List
+~~~
+
+**CMD.exe**
+~~~cmd
+REM Check each candidate directory identified from the real service path.
+icacls "C:\"
+icacls "C:\Program Files"
+icacls "C:\Program Files\Vendor App"
+~~~
+
+Only check the candidate locations that follow from the actual path. A writable directory is not enough by itself. Confirm that a candidate executable there would be selected by the service's command line.
+
+## 5. Check service identity and trigger
+
+**PowerShell**
+~~~powershell
+# Read the service run-as account and start mode.
+Get-CimInstance Win32_Service -Filter "Name='__SERVICE_NAME__'" |
+    Select-Object Name, StartName, State, StartMode, PathName
+~~~
+
+**CMD.exe**
+~~~cmd
+REM Read the service run-as account and binary path.
+sc.exe qc __SERVICE_NAME__
+
+REM Check the current service state.
+sc.exe query __SERVICE_NAME__
+~~~
+
+Confirm that the service runs with higher privileges and can be started again. A standard user may have permission to create a candidate file but no way to trigger the service.
+
+## 6. Command breakdown
 
 | Command or part | Meaning |
 |---|---|
-| Get-CimInstance Win32_Service | Queries service configuration through CIM. |
-| Select-Object | Displays selected service properties. |
-| Name | Internal service name. |
-| StartName | Service run-as account. |
-| PathName | Configured executable path and arguments. |
-| sc.exe qc | Shows one service's configuration. |
-| Get-Acl | Reads file or directory permissions. |
-| icacls | Displays file and directory ACLs. |
-| __SERVICE_NAME__ | Replace with the exact internal service name. |
+| Get-CimInstance Win32_Service | Reads service configuration through CIM. |
+| PathName | Stores the service executable command line, including arguments. |
+| StartName | Account used by the service. |
+| StartMode | Service start setting. |
+| sc.exe qc | Displays configuration for one service. |
+| sc.exe query | Displays the service state. |
+| Get-Acl | Reads a file or directory's permissions. |
+| icacls | Displays file and directory permissions. |
+| __SERVICE_NAME__ | Replace with the service's internal name. |
 
-## 6. Troubleshooting
+## 7. Common mistakes
 
-- **Path is quoted:** This specific unquoted-path condition does not apply.
-- **No writable candidate directory:** Do not treat the service as vulnerable through this method.
-- **Service runs as a low-privileged account:** It may not provide a privilege increase.
-- **A candidate file already exists:** Confirm which executable Windows resolves and whether it is actually loaded.
-- **Service cannot be restarted:** Identify the real trigger and permissions; do not assume a restart is possible.
+- Treating any path with spaces as vulnerable.
+- Forgetting to check whether the executable portion is quoted.
+- Checking the full command line as though it were a file path.
+- Checking the wrong candidate directory.
+- Ignoring the service's run-as account.
+- Assuming a writable directory guarantees the candidate will be executed.
+- Ignoring whether the service can be triggered again.
+
+## 8. Related guides
+
+- [Service misconfiguration](./Service-Misconfiguration.md)
+- [Service DACL abuse](./Service-DACL-Abuse.md)
+- [Service DLL hijacking](./Service-DLL-Hijacking.md)
 
 ## References
 
-- [Microsoft: CreateServiceW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-createservicew)
-- [Microsoft: sc.exe qc](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-qc)
+- [Microsoft: CreateProcess](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw)
+- [Microsoft: Win32_Service](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-service)
 - [Microsoft: icacls](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls)
