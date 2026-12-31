@@ -48,12 +48,12 @@ Export-ScheduledTask -TaskName '__TASK_NAME__' -TaskPath '__TASK_PATH__'
 
 ~~~cmd
 REM Query one task in detailed list format.
-schtasks /query /tn "\__TASK_PATH____TASK_NAME__" /fo LIST /v
-REM Query the task in XML format.
-schtasks /query /tn "\__TASK_PATH____TASK_NAME__" /xml
+schtasks /query /tn "__FULL_TASK_PATH__" /fo LIST /v
+REM Query the task definition in XML format.
+schtasks /query /tn "__FULL_TASK_PATH__" /xml
 ~~~
 
-Task paths normally include leading and trailing backslashes, for example \Folder\ and \TaskName. Construct the full task path carefully. PowerShell's Export-ScheduledTask is the alternative when the ScheduledTasks module is available.
+For __FULL_TASK_PATH__, use the full path exactly as Task Scheduler displays it, for example \Folder\TaskName or \TaskName. Do not add an extra leading backslash. PowerShell's Export-ScheduledTask is the alternative when the ScheduledTasks module is available.
 
 ## 3. Check action-file permissions
 
@@ -103,13 +103,14 @@ Inspect the executable, script, arguments, working directory, trigger and every 
 | /xml | Displays the task definition as XML. |
 | icacls | Displays file and directory permissions. |
 | __TASK_NAME__ | Replace with the discovered task name. |
-| __TASK_PATH__ | Replace with the task folder path, such as \Folder\. |
+| __TASK_PATH__ | Replace with the task folder path, for example \Folder\. |
+| __FULL_TASK_PATH__ | Replace with the full task path, for example \Folder\TaskName. |
 | __FILE_PATH__ | Replace with the task's executable or script path. |
 | __DIRECTORY_PATH__ | Replace with the parent directory path. |
 
 ## 6. Troubleshooting
 
-- **Task not found:** Check the task folder path and include its leading backslash.
+- **Task not found:** Check the task folder path and use the full path exactly as displayed.
 - **Access denied:** Read permission and modify permission are different. A user may be able to list a task but not alter it.
 - **Task never runs:** Inspect triggers, conditions, last/next run time, disabled state and account logon requirements.
 - **Script is writable but no escalation:** The task may not execute again or may run as an unprivileged account.
