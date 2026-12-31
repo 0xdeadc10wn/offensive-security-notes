@@ -4,6 +4,8 @@ A workflow for approaching an unfamiliar standalone Windows host during an autho
 
 This is the starting page. Use the linked service guides and technique notes for detailed commands. Command examples use the shared [Command and Placeholder Style Guide](../COMMAND-STYLE.md), which explains placeholders, comments and command breakdowns. Active Directory domain attacks are documented separately in [Active Directory](../Active-Directory/README.md).
 
+**Local privilege escalation has its own practical attack index:** [Windows Privilege Escalation](./Attacks/Privilege-Escalation/README.md). The central workflow is [06 - Windows Local Privilege Escalation](./06-Privilege-Escalation.md).
+
 ## The workflow
 
 1. **External enumeration:** Discover ports, services, versions and exposed applications.
@@ -32,17 +34,17 @@ nmap -Pn -sC -sV -p __PORT_LIST__ __TARGET_IP__ -oN tcp-services.txt
 
 | Part | Type | Meaning |
 |---|---|---|
-| `nmap` | Command/tool | Scans the target and reports open ports and detected services. |
-| `__TARGET_IP__` | Placeholder | Replace with the target machine's IP address. |
-| `-Pn` | Flag | Skips host discovery and scans the target as if it is online. |
-| `-p-` | Flag | Scans all TCP ports from 1 to 65535. |
-| `-T4` | Flag | Uses a faster timing profile. Reduce it if the VPN or target is unstable. |
-| `--min-rate 1000` | Flag + value | Requests at least 1,000 packets per second. This may be too aggressive on slow or unstable networks. |
-| `-oN` | Flag | Saves the scan in normal text format to the file that follows it. |
-| `-sC` | Flag | Runs Nmap's default discovery scripts. |
-| `-sV` | Flag | Attempts to identify service names and versions. |
-| `-p __PORT_LIST__` | Flag + placeholder | Scans only the comma-separated ports found in the first scan. |
-| `__PORT_LIST__` | Placeholder | Replace with the discovered port list, for example `21,80,445`. |
+| nmap | Command/tool | Scans the target and reports open ports and detected services. |
+| __TARGET_IP__ | Placeholder | Replace with the target machine's IP address. |
+| -Pn | Flag | Skips host discovery and scans the target as if it is online. |
+| -p- | Flag | Scans all TCP ports from 1 to 65535. |
+| -T4 | Flag | Uses a faster timing profile. Reduce it if the VPN or target is unstable. |
+| --min-rate 1000 | Flag + value | Requests at least 1,000 packets per second. This may be too aggressive on slow or unstable networks. |
+| -oN | Flag | Saves the scan in normal text format to the file that follows it. |
+| -sC | Flag | Runs Nmap's default discovery scripts. |
+| -sV | Flag | Attempts to identify service names and versions. |
+| -p __PORT_LIST__ | Flag + placeholder | Scans only the comma-separated ports found in the first scan. |
+| __PORT_LIST__ | Placeholder | Replace with the discovered port list, for example 21,80,445. |
 
 Use a more conservative timing profile if the target or VPN is unstable. Run UDP enumeration separately when the engagement scope and time budget justify it.
 
@@ -93,17 +95,17 @@ schtasks /query /fo LIST /v
 
 | Part | Type | Meaning |
 |---|---|---|
-| `whoami` | Command | Displays the current Windows account. |
-| `/all` | Flag | Displays the account SID, groups and privileges in the current token. |
-| `hostname` | Command | Displays the computer's hostname. |
-| `systeminfo` | Command | Displays Windows version, build, hardware and other system details. |
-| `ipconfig /all` | Command + flag | Displays detailed network settings for all interfaces. |
-| `route print` | Command + argument | Displays the computer's routing table. |
-| `arp -a` | Command + flag | Displays cached IP-to-MAC address mappings. |
-| `netstat -ano` | Command + flags | Shows network connections/listeners, numeric addresses and owning process IDs. |
-| `tasklist /svc` | Command + flag | Lists running processes and the services hosted by each process. |
-| `sc.exe query state= all` | Command + arguments | Lists services in all states, not only running services. |
-| `schtasks /query /fo LIST /v` | Command + flags | Lists scheduled tasks in a detailed list format. |
+| whoami | Command | Displays the current Windows account. |
+| /all | Flag | Displays the account SID, groups and privileges in the current token. |
+| hostname | Command | Displays the computer's hostname. |
+| systeminfo | Command | Displays Windows version, build, hardware and other system details. |
+| ipconfig /all | Command + flag | Displays detailed network settings for all interfaces. |
+| route print | Command + argument | Displays the computer's routing table. |
+| arp -a | Command + flag | Displays cached IP-to-MAC address mappings. |
+| netstat -ano | Command + flags | Shows network connections/listeners, numeric addresses and owning process IDs. |
+| tasklist /svc | Command + flag | Lists running processes and the services hosted by each process. |
+| sc.exe query state= all | Command + arguments | Lists services in all states, not only running services. |
+| schtasks /query /fo LIST /v | Command + flags | Lists scheduled tasks in a detailed list format. |
 
 PowerShell equivalents and interpretation are in [Post-compromise enumeration](./04-Post-Exploitation.md).
 
@@ -146,6 +148,7 @@ Record:
 - [04 - Post-compromise enumeration](./04-Post-Exploitation.md)
 - [05 - Credential discovery](./05-Credential-Discovery.md)
 - [06 - Local privilege escalation](./06-Privilege-Escalation.md)
+- [Windows PrivEsc attack index](./Attacks/Privilege-Escalation/README.md)
 - [07 - File transfer and shells](./07-File-Transfer-and-Shells.md)
 
 ## Working principles
