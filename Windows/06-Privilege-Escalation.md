@@ -4,7 +4,7 @@ This file is the **workflow and starting point**. It is not meant to contain eve
 
 ## Goal
 
-Move from the current Windows account to a more privileged local account, commonly local Administrator or NT AUTHORITY\\SYSTEM. Do not assume a finding is exploitable until you prove that the current user can influence something a privileged process uses.
+Move from the current Windows account to a more privileged local account, commonly local Administrator or NT AUTHORITY\SYSTEM. Do not assume a finding is exploitable until you prove that the current user can influence something a privileged process uses.
 
 ## 1. Establish your current context
 
@@ -33,7 +33,7 @@ REM Show the computer name.
 hostname
 ~~~
 
-If systeminfo is denied or unavailable, use the PowerShell CIM command. If PowerShell CIM is unavailable, record what ver and systeminfo can provide and continue with the information available.
+If systeminfo is denied or unavailable, use the PowerShell CIM command. If PowerShell CIM is unavailable, record what ver can provide and continue with the information available.
 
 ## 2. Run the first enumeration pass
 
