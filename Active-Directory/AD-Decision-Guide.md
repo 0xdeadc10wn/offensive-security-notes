@@ -25,21 +25,21 @@ Verify the result and update your notes
 Use these guides for the detailed commands:
 
 - [01 - Discovery and Enumeration](./01-Discovery-and-Enumeration.md)
-- [02 - Kerberos](./02-Kerberos.md)
+- [02 - Kerberos](./02-Kerberos/README.md)
 - [03 - Authentication Assessment](./03-Authentication-Attacks.md)
 - [04 - Lateral Movement](./04-Lateral-Movement.md)
 - [05 - Domain Privilege Escalation](./05-Domain-Privilege-Escalation.md)
 - [Service Prioritization](./Service-Priotization.md)
 
-All commands below are for authorised labs and assessments. Replace every `__PLACEHOLDER__` with a value you have confirmed. Use only services shown as open in your scan. Do not spray credentials or run large password lists without explicit scope and a known lockout policy.
+All commands below are for authorised labs and assessments. Replace every __PLACEHOLDER__ with a value you have confirmed. Use only services shown as open in your scan. Do not spray credentials or run large password lists without explicit scope and a known lockout policy.
 
 ## 1. First question: what do you actually have?
 
 | Finding | What it gives you | First useful action |
 |---|---|---|
 | Only a target IP and AD-like ports | A suspected domain environment, not a known domain | Identify DC, DNS domain and naming context |
-| A NetBIOS domain such as `CORP` | A short Windows domain label | Find and confirm the DNS FQDN before using DNS SRV or LDAP base-DN commands |
-| A DNS FQDN such as `corp.example.local` | A domain name to use in protocol queries | Identify DC and query RootDSE/SRV records |
+| A NetBIOS domain such as CORP | A short Windows domain label | Find and confirm the DNS FQDN before using DNS SRV or LDAP base-DN commands |
+| A DNS FQDN such as corp.example.local | A domain name to use in protocol queries | Identify DC and query RootDSE/SRV records |
 | One or more usernames | Candidate identities, not credentials | Check account context and consider AS-REP roasting if Kerberos is available |
 | A username and password | A credential pair | Validate it carefully against the service where it came from, then other exposed in-scope services |
 | An NTLM hash | Password-equivalent material for some NTLM paths | Identify whether it is a domain or local account, then test an in-scope protocol that supports hash authentication |
@@ -50,15 +50,15 @@ All commands below are for authorised labs and assessments. Replace every `__PLA
 
 ## 2. Domain name unknown: discover before querying
 
-If the scan did not reveal the DNS domain, do not guess `__DOMAIN_FQDN__`.
+If the scan did not reveal the DNS domain, do not guess __DOMAIN_FQDN__.
 
 Use this order:
 
-1. If LDAP is open, query RootDSE for `defaultNamingContext`, `rootDomainNamingContext` and `dnsHostName`.
-2. If LDAP is unavailable or anonymous queries are denied, collect SMB/NetBIOS/RPC clues with `nxc smb`, `enum4linux-ng` or permitted RPC enumeration.
+1. If LDAP is open, query RootDSE for defaultNamingContext, rootDomainNamingContext and dnsHostName.
+2. If LDAP is unavailable or anonymous queries are denied, collect SMB/NetBIOS/RPC clues with nxc smb, enum4linux-ng or permitted RPC enumeration.
 3. Try a DNS PTR lookup against the DNS server if one is known.
-4. If you have a Windows shell, inspect `USERDNSDOMAIN`, `USERDOMAIN` and `whoami /upn`.
-5. Confirm the DNS FQDN. Only then build the LDAP base DN or query `_ldap` / `_kerberos` SRV records.
+4. If you have a Windows shell, inspect USERDNSDOMAIN, USERDOMAIN and whoami /upn.
+5. Confirm the DNS FQDN. Only then build the LDAP base DN or query _ldap / _kerberos SRV records.
 
 Detailed commands and interpretation: [01 - Discover the domain when the FQDN is unknown](./01-Discovery-and-Enumeration.md#1a-identify-the-domain-when-the-fqdn-is-unknown).
 
@@ -71,18 +71,18 @@ Detailed commands and interpretation: [01 - Discover the domain when the FQDN is
 - If you have several candidate usernames, place one username per line in a file and test the list.
 - If the account requires pre-authentication, that account is not an AS-REP roast target through this condition. Do not keep repeating the same check.
 
-Open [02 - Kerberos: AS-REP Roasting](./02-Kerberos.md#3-as-rep-roasting-account-does-not-require-pre-authentication).
+Open [Kerberos: AS-REP Roasting](./02-Kerberos/02-AS-REP-Roasting.md).
 
 A username alone is not proof that the account exists, is enabled or belongs to the domain you are testing. Verify the source and domain context.
 
 ## 4. You found a password: where should you test it?
 
-A password found in `Groups.xml`, a script, a backup file or an application config may belong to a local account, a domain user, a service account or an unrelated application. **Do not assume it is a domain password.**
+A password found in Groups.xml, a script, a backup file or an application config may belong to a local account, a domain user, a service account or an unrelated application. **Do not assume it is a domain password.**
 
 ### Credential-validation order
 
 1. **Test the credential where it was discovered.** If a file or application identifies the account context, start there.
-2. **Check the account format.** Determine whether it is `DOMAIN\user`, `user@domain`, a local user on a named host, or an application-only account.
+2. **Check the account format.** Determine whether it is DOMAIN\user, user@domain, a local user on a named host, or an application-only account.
 3. **Use the open-port list.** Test only protocols actually exposed by the target and allowed by the assessment.
 4. **Use one known credential pair for a single validation check.** This is not password spraying. Stop if you see lockout or repeated-failure warnings.
 5. **Record authentication separately from authorization.** A successful login does not mean the account is an administrator.
@@ -158,24 +158,23 @@ Check the file's surrounding policy context and account name:
 
 Test the most plausible account context first. A GPP password can be useful without being a Domain Admin credential.
 
-
 ### NetExec argument reference
 
-The same common options are used by the SMB, LDAP, WinRM, MSSQL and RDP protocol modules shown above. Confirm module-specific options with `nxc <protocol> --help`.
+The same common options are used by the SMB, LDAP, WinRM, MSSQL and RDP protocol modules shown above. Confirm module-specific options with nxc <protocol> --help.
 
 | Part | Type | Meaning |
 |---|---|---|
-| `nxc` | Tool | NetExec command-line tool |
-| `smb`, `ldap`, `winrm`, `mssql`, `rdp` | Protocol module | Selects the service/protocol to test |
-| `__DC_IP__` / `__TARGET_IP__` | Placeholder | IP address of the DC or target service host |
-| `-d` | Flag | Supplies the domain context; use the short NetBIOS domain when the module expects it |
-| `-u` | Flag | Supplies the username |
-| `-p` | Flag | Supplies the plaintext password |
-| `-H` | Flag | Supplies an NT hash for protocols that support pass-the-hash |
-| `--shares` | Flag | Enumerates SMB shares and access information |
-| `--local-auth` | Flag | Treats the account as local to the target rather than a domain account |
+| nxc | Tool | NetExec command-line tool |
+| smb, ldap, winrm, mssql, rdp | Protocol module | Selects the service/protocol to test |
+| __DC_IP__ / __TARGET_IP__ | Placeholder | IP address of the DC or target service host |
+| -d | Flag | Supplies the domain context; use the short NetBIOS domain when the module expects it |
+| -u | Flag | Supplies the username |
+| -p | Flag | Supplies the plaintext password |
+| -H | Flag | Supplies an NT hash for protocols that support pass-the-hash |
+| --shares | Flag | Enumerates SMB shares and access information |
+| --local-auth | Flag | Treats the account as local to the target rather than a domain account |
 
-The examples use `-p` to make the syntax visible. Be aware that command-line passwords can be recorded in shell history and process listings. Prefer a tool's interactive prompt or protected credential-handling option where available. Never put real credentials into public notes.
+The examples use -p to make the syntax visible. Be aware that command-line passwords can be recorded in shell history and process listings. Prefer a tool's interactive prompt or protected credential-handling option where available. Never put real credentials into public notes.
 
 ## 5. You found an NTLM hash
 
@@ -201,9 +200,9 @@ For a local account, NetExec may need the local-authentication option:
 nxc smb __TARGET_IP__ -u __USERNAME__ -H __NT_HASH__ --local-auth
 ~~~
 
-Do not add `--local-auth` to every command by habit. Use it only when the account is local to that target. A NetNTLMv2 capture is not a pass-the-hash NT hash; identify the format before selecting a technique.
+Do not add --local-auth to every command by habit. Use it only when the account is local to that target. A NetNTLMv2 capture is not a pass-the-hash NT hash; identify the format before selecting a technique.
 
-If suitable domain NT hash or Kerberos key material is available, learn Overpass-the-Hash / Pass-the-Key from the lateral-movement notes. A password hash alone does not prove domain privilege.
+If suitable domain NT hash or Kerberos key material is available, see [Overpass-the-Hash / Pass-the-Key](./02-Kerberos/05-Overpass-the-Hash.md). A password hash alone does not prove domain privilege.
 
 ## 6. You found an SPN
 
@@ -216,7 +215,7 @@ Ask these questions:
 
 If yes, enumerate SPN-bearing accounts and decide whether to request all tickets or only a specific account. The valid account used to authenticate to AD is not necessarily the SPN-bearing account.
 
-Open [02 - Kerberos: SPN enumeration and Kerberoasting](./02-Kerberos.md#4-spn-enumeration-and-kerberoasting).
+Open [Kerberoasting](./02-Kerberos/03-Kerberoasting.md).
 
 If no SPNs are returned, continue with the other authenticated LDAP/SMB checks. Do not invent an SPN or assume Kerberoasting must be available.
 
@@ -235,15 +234,15 @@ For each interesting share:
 
 1. Record whether it is readable, writable or denied.
 2. Browse directories before downloading large amounts of data.
-3. Prioritise `SYSVOL` and `NETLOGON` on a Domain Controller, plus deployment, backup, software, user and scripts shares.
+3. Prioritise SYSVOL and NETLOGON on a Domain Controller, plus deployment, backup, software, user and scripts shares.
 4. Look for Group Policy Preferences XML, scripts, unattended install files, configuration files, backups and credentials.
 5. Do not assume every readable file is a credential. Check context and validate findings.
 
-If you find `Groups.xml` with a `cpassword` attribute, investigate GPP password recovery. After recovering a password, return to Section 4 and validate the account carefully.
+If you find Groups.xml with a cpassword attribute, investigate GPP password recovery. After recovering a password, return to Section 4 and validate the account carefully.
 
 ## 8. You obtained AS-REP or TGS material
 
-- Identify whether the string is `$krb5asrep$...` or `$krb5tgs$...`.
+- Identify whether the string is $krb5asrep$... or $krb5tgs$....
 - Check the encryption type in the material.
 - Select the matching John/Hashcat format; do not reuse a mode from a different ticket type.
 - Audit offline with an authorised wordlist.
@@ -256,14 +255,14 @@ If you find `Groups.xml` with a `cpassword` attribute, investigate GPP password 
 |---|---|
 | User belongs to a high-value group | Confirm effective group membership and nested groups |
 | User has an SPN | Assess Kerberoasting only if the authentication prerequisites are met |
-| `userAccountControl` indicates pre-auth is not required | Assess AS-REP Roasting |
-| Interesting `memberOf` / `member` relationship | Confirm nested group membership and its actual permissions |
-| `GenericAll`, `GenericWrite`, `WriteDACL` or `WriteOwner` | Inspect the object, exact ACE, inherited rights and abuse conditions |
+| userAccountControl indicates pre-auth is not required | Assess AS-REP Roasting |
+| Interesting memberOf / member relationship | Confirm nested group membership and its actual permissions |
+| GenericAll, GenericWrite, WriteDACL or WriteOwner | Inspect the object, exact ACE, inherited rights and abuse conditions |
 | Delegation attribute is set | Identify delegation type, trusted principal, allowed services and affected user/computer accounts |
 | Replication rights are present | Verify the exact replication permissions and whether they allow DCSync |
 | GPO can be modified by the current principal | Confirm which computers/users the GPO applies to and what write rights exist |
 
-Use [05 - Domain Privilege Escalation](./05-Domain-Privilege-Escalation.md) for ACL/GPO paths. Use BloodHound as a lead generator and verify the underlying permission before attempting an abuse path.
+Use [05 - Domain Privilege Escalation](./05-Domain-Privilege-Escalation.md) for ACL/GPO paths and [Kerberos Delegation Abuse](./02-Kerberos/08-Kerberos-Delegation-Abuse.md) for delegation-specific conditions. Use BloodHound as a lead generator and verify the underlying permission before attempting an abuse path.
 
 ## 10. Fast decision map
 
@@ -293,7 +292,7 @@ START: AD-like services discovered
  |
  +-- SPN found?
  |     +-- Valid domain credential -> enumerate/request TGS
- |     +-- Offline audit returned material
+ |     +-- Audit returned ticket material offline
  |
  +-- ACL/delegation/replication path found?
        +-- Verify exact rights and prerequisites before testing
