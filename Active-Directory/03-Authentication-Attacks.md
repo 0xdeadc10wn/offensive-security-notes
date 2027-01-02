@@ -4,7 +4,7 @@
 
 Assess how domain credentials are accepted, identify weak password practices and understand where NTLM/Kerberos authentication can be abused. All authentication testing must stay within the authorised scope and respect account lockout policy.
 
-> **Command format:** Replace values written as `__LIKE_THIS__` with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
+> **Command format:** Replace values written as __LIKE_THIS__ with the matching target or lab value. See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for placeholder names, command comments and breakdown labels.
 
 ## 1. Understand the account and domain policy first
 
@@ -23,28 +23,12 @@ REM Display the domain account password and lockout policy.
 net accounts /domain
 ~~~
 
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `net` | Command/tool | Windows command used to query or manage users, groups and account policy. |
-| `/domain` | Flag/option | For the net command, requests domain account information instead of local computer information. |
-
-
 With the ActiveDirectory PowerShell module:
 
 ~~~powershell
 # Display the domain's default password and lockout policy.
 Get-ADDefaultDomainPasswordPolicy
 ~~~
-
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `Get-ADDefaultDomainPasswordPolicy` | Command/tool | PowerShell cmdlet that reads the domain's default password and lockout policy. |
-| `Default` | Argument / query value | SharpHound's default collection set for the version being used. |
-
 
 Do not guess a lockout threshold. If policy cannot be established, avoid multi-account password testing.
 
@@ -57,27 +41,17 @@ Examples with NetExec:
 ~~~bash
 # Check SMB information or access on the target.
 nxc smb __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+
 # Check whether the supplied account can authenticate to WinRM.
 nxc winrm __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
+
 # Check whether the supplied account can authenticate to MSSQL.
 nxc mssql __TARGET_IP__ -u __USERNAME__ -p '__PASSWORD__'
 ~~~
 
-**Command breakdown**
-
-| Part | Type | Meaning |
-|---|---|---|
-| `nxc` | Command/tool | NetExec. Runs the selected network protocol module against a target. |
-| `__TARGET_IP__` | Placeholder | IP address of the target machine. |
-| `__USERNAME__` | Placeholder | Account name to use. |
-| `__PASSWORD__` | Placeholder | Password for that account. Do not put real passwords in public notes or shell history. |
-| `-u` | Flag/option | For NetExec, supplies the username. |
-| `-p` | Flag/option | For NetExec, supplies the account password. |
-
+Record the account format, service, authentication result and privilege level. A successful authentication is not automatically administrative access.
 
 Exact protocol support and options depend on the installed NetExec version. Use nxc --help and protocol-specific help.
-
-Record the account format, service, authentication result and privilege level. A successful authentication is not automatically administrative access.
 
 ## 3. Password spraying
 
@@ -92,13 +66,18 @@ Only perform it when:
 
 Do not use an uncontrolled loop or a large password list. A single failed authentication can have operational consequences in a real domain.
 
-## 4. AS-REP roasting and Kerberoasting
+## 4. AS-REP Roasting and Kerberoasting
 
-These are Kerberos account-configuration/password-auditing techniques. They are documented separately in [Kerberos](./02-Kerberos.md). They should not be confused with password spraying or NTLM relay.
+These are Kerberos account-configuration/password-auditing techniques. They now have separate guides in the [Kerberos section](./02-Kerberos/README.md):
 
-## 5. NTLM and pass-the-hash concepts
+- [AS-REP Roasting](./02-Kerberos/02-AS-REP-Roasting.md) targets accounts that do not require Kerberos pre-authentication.
+- [Kerberoasting](./02-Kerberos/03-Kerberoasting.md) requests service tickets for SPN-bearing accounts using valid domain credentials.
 
-NTLM is a challenge-response authentication protocol. In an authorised lab, a captured or otherwise legitimately obtained NT hash may sometimes authenticate to a service without recovering the plaintext password. This is commonly called pass-the-hash.
+They should not be confused with password spraying or NTLM relay.
+
+## 5. NTLM and Pass-the-Hash concepts
+
+NTLM is a challenge-response authentication protocol. In an authorised lab, a captured or otherwise legitimately obtained NT hash may sometimes authenticate to a service without recovering the plaintext password. This is commonly called Pass-the-Hash.
 
 Conditions vary by protocol, host policy and tool. Do not assume an NT hash will work everywhere, and do not treat a hash as harmless just because it is not plaintext.
 
