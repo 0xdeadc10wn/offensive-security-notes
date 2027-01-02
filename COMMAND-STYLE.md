@@ -11,6 +11,12 @@ Every value that the reader must supply is written between double underscores.
 | `__TARGET_IP__` | IP address of the target machine |
 | `__DC_IP__` | IP address of the Domain Controller |
 | `__DOMAIN_FQDN__` | Full DNS domain name, for example corp.example.local |
+| `__DNS_SERVER_IP__` | IP address of the DNS server to query; it may be the Domain Controller in a lab |
+| `__NETBIOS_DOMAIN__` | Short Windows/NetBIOS domain name, for example CORP; do not assume it is the DNS FQDN |
+| `__DC_HOST__` | Domain Controller hostname, when a tool requires a hostname instead of an IP |
+| `__SPN_ACCOUNT__` | Account name associated with the SPN you are investigating |
+| `__WORDLIST__` | Path to an authorised wordlist used for offline password auditing |
+| `__NT_HASH__` | NT hash value, where a tool explicitly supports NT-hash authentication |
 | `__DOMAIN_DN__` | LDAP domain name, for example DC=corp,DC=example,DC=local |
 | `__APP_DIRECTORY__` | Directory path of the application being inspected |
 | `__USERNAME__` | Account name being used |
