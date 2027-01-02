@@ -60,7 +60,7 @@ Use this order:
 4. If you have a Windows shell, inspect `USERDNSDOMAIN`, `USERDOMAIN` and `whoami /upn`.
 5. Confirm the DNS FQDN. Only then build the LDAP base DN or query `_ldap` / `_kerberos` SRV records.
 
-Detailed commands and interpretation: [01 - Discover the domain when the FQDN is unknown](./01-Discovery-and-Enumeration.md#identify-the-domain-when-the-fqdn-is-unknown).
+Detailed commands and interpretation: [01 - Discover the domain when the FQDN is unknown](./01-Discovery-and-Enumeration.md#1a-identify-the-domain-when-the-fqdn-is-unknown).
 
 ## 3. You found a username, but no password
 
@@ -157,6 +157,25 @@ Check the file's surrounding policy context and account name:
 - Is the password old or possibly rotated?
 
 Test the most plausible account context first. A GPP password can be useful without being a Domain Admin credential.
+
+
+### NetExec argument reference
+
+The same common options are used by the SMB, LDAP, WinRM, MSSQL and RDP protocol modules shown above. Confirm module-specific options with `nxc <protocol> --help`.
+
+| Part | Type | Meaning |
+|---|---|---|
+| `nxc` | Tool | NetExec command-line tool |
+| `smb`, `ldap`, `winrm`, `mssql`, `rdp` | Protocol module | Selects the service/protocol to test |
+| `__DC_IP__` / `__TARGET_IP__` | Placeholder | IP address of the DC or target service host |
+| `-d` | Flag | Supplies the domain context; use the short NetBIOS domain when the module expects it |
+| `-u` | Flag | Supplies the username |
+| `-p` | Flag | Supplies the plaintext password |
+| `-H` | Flag | Supplies an NT hash for protocols that support pass-the-hash |
+| `--shares` | Flag | Enumerates SMB shares and access information |
+| `--local-auth` | Flag | Treats the account as local to the target rather than a domain account |
+
+The examples use `-p` to make the syntax visible. Be aware that command-line passwords can be recorded in shell history and process listings. Prefer a tool's interactive prompt or protected credential-handling option where available. Never put real credentials into public notes.
 
 ## 5. You found an NTLM hash
 
