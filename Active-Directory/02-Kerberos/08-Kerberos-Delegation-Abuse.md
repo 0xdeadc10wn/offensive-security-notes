@@ -67,16 +67,16 @@ The built-in dsquery utility can search LDAP attributes. These examples find can
 
 ~~~cmd
 REM Find computer objects with the unconstrained-delegation userAccountControl bit set.
-dsquery * -filter "(userAccountControl:1.2.840.113556.1.4.803:=524288)" -attr distinguishedName
+dsquery * -filter "(&(objectCategory=computer)(userAccountControl:1.2.840.113556.1.4.803:=524288))" -attr distinguishedName
 
 REM Find objects with a constrained-delegation SPN list.
 dsquery * -filter "(msDS-AllowedToDelegateTo=*)" -attr sAMAccountName msDS-AllowedToDelegateTo
 
 REM Find computer objects with an RBCD security descriptor attribute present.
-dsquery * -filter "(msDS-AllowedToActOnBehalfOfOtherIdentity=*)" -attr distinguishedName
+dsquery * -filter "(&(objectCategory=computer)(msDS-AllowedToActOnBehalfOfOtherIdentity=*))" -attr distinguishedName
 ~~~
 
-The LDAP matching rule 1.2.840.113556.1.4.803 performs a bitwise AND. Decimal 524288 is the TRUSTED_FOR_DELEGATION bit. CMD/dsquery can identify candidate objects, but it is not a direct replacement for parsing the RBCD security descriptor and listing its allowed principals. Use PowerShell/AD tools for that detailed permission inspection.
+The LDAP matching rule 1.2.840.113556.1.4.803 performs a bitwise AND. Decimal 524288 is the TRUSTED_FOR_DELEGATION bit. dsquery is part of the Active Directory Domain Services / RSAT tools and may not be installed on a standard Windows workstation. CMD/dsquery can identify candidate objects, but it is not a direct replacement for parsing the RBCD security descriptor and listing its allowed principals. Use PowerShell/AD tools for that detailed permission inspection.
 
 ## 4. Unconstrained delegation
 
