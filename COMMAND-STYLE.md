@@ -31,6 +31,48 @@ Every value that the reader must supply is written between double underscores.
 | `__DIRECTORY_PATH__` | Full path to a directory |
 | `__PORT__` | Port number |
 | `__PORT_LIST__` | Comma-separated list of port numbers |\n| `__TCP_PORT_LIST__` | Comma-separated list of TCP ports discovered during enumeration |\n| `__TARGET_HOST__` | Target hostname or FQDN, when a protocol requires a name rather than an IP |\n| `__USER_LIST_FILE__` | Path to a newline-separated username list |\n| `__MAILBOX_USER__` | Mail-server account name; not automatically a Linux account |\n| `__MAILBOX_PASSWORD__` | Password for a mail-server account |\n| `__DB_USER__` | Database account name |\n| `__DATABASE_NAME__` | Database/schema name |\n| `__MODULE_NAME__` | Rsync module name discovered from the server |\n| `__EXPORT_PATH__` | NFS export path returned by enumeration |\n| `__COMMUNITY__` | SNMP community string provided or discovered within an authorised lab |\n| `__SERVICE_NAME__` | Local service or systemd unit name |\n| `__COMMAND_NAME__` | Executable name to resolve through PATH |
+| `__TICKET_CACHE__` | Path to a Kerberos ccache file created or obtained in an authorised lab |
+| `__BASE64_TICKET__` | Base64-encoded Kerberos ticket data in the format expected by the tool |
+| `__DOMAIN_SID__` | Domain SID, for example S-1-5-21-... |
+| `__TICKET_USER__` | Identity name represented in a forged Kerberos ticket |
+| `__SERVICE_ACCOUNT_NT_HASH__` | NT hash of the account that runs the target service |
+| `__KRBTGT_NT_HASH__` | NT hash of the domain KRBTGT account |
+| `__TARGET_SPN__` | Exact service principal name to which a ticket is requested |
+| `__IMPERSONATED_USER__` | User identity to impersonate through an allowed delegation path |
+| `__DELEGATION_ACCOUNT__` | Account configured and authorised for delegation |
+| `__TARGET_COMPUTER_ACCOUNT__` | Target computer's AD account name, commonly ending in `# Command and Placeholder Style Guide
+
+This guide explains how to read the command examples across the Linux, Windows and Active Directory notes.
+
+## 1. Placeholders: values you must replace
+
+Every value that the reader must supply is written between double underscores.
+
+| Placeholder | Replace it with |
+|---|---|
+| `__TARGET_IP__` | IP address of the target machine |
+| `__DC_IP__` | IP address of the Domain Controller |
+| `__DOMAIN_FQDN__` | Full DNS domain name, for example corp.example.local |
+| `__DNS_SERVER_IP__` | IP address of the DNS server to query; it may be the Domain Controller in a lab |
+| `__NETBIOS_DOMAIN__` | Short Windows/NetBIOS domain name, for example CORP; do not assume it is the DNS FQDN |
+| `__DC_HOST__` | Domain Controller hostname, when a tool requires a hostname instead of an IP |
+| `__SPN_ACCOUNT__` | Account name associated with the SPN you are investigating |
+| `__WORDLIST__` | Path to an authorised wordlist used for offline password auditing |
+| `__NT_HASH__` | NT hash value, where a tool explicitly supports NT-hash authentication |
+| `__DOMAIN_DN__` | LDAP domain name, for example DC=corp,DC=example,DC=local |
+| `__APP_DIRECTORY__` | Directory path of the application being inspected |
+| `__USERNAME__` | Account name being used |
+| `__PASSWORD__` | Account password, only where the example requires one |
+| `__USER_LIST_FILE__` | File containing usernames, one per line |
+| `__SHARE_NAME__` | SMB share name |
+| `__SERVICE_NAME__` | Windows service name |
+| `__RID__` | Relative ID of a domain user or group |
+| `__ATTACKER_IP__` | Kali/VPN address reachable from the target |
+| `__FILE_NAME__` | File name being transferred or inspected |
+| `__FILE_PATH__` | Full path to a file |
+| `__DIRECTORY_PATH__` | Full path to a directory |
+| `__PORT__` | Port number |
+| `__PORT_LIST__` | Comma-separated list of port numbers |\n| `__TCP_PORT_LIST__` | Comma-separated list of TCP ports discovered during enumeration |\n| `__TARGET_HOST__` | Target hostname or FQDN, when a protocol requires a name rather than an IP |\n| `__USER_LIST_FILE__` | Path to a newline-separated username list |\n| `__MAILBOX_USER__` | Mail-server account name; not automatically a Linux account |\n| `__MAILBOX_PASSWORD__` | Password for a mail-server account |\n| `__DB_USER__` | Database account name |\n| `__DATABASE_NAME__` | Database/schema name |\n| `__MODULE_NAME__` | Rsync module name discovered from the server |\n| `__EXPORT_PATH__` | NFS export path returned by enumeration |\n| `__COMMUNITY__` | SNMP community string provided or discovered within an authorised lab |\n| `__SERVICE_NAME__` | Local service or systemd unit name |\n |
 
 Replace the complete placeholder, including both pairs of underscores. Do not include the underscores in the real value.
 
