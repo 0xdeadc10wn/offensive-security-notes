@@ -4,7 +4,8 @@ Practical Active Directory enumeration and attack-path notes for authorised labs
 
 ## Start with the workflow
 
-0. [AD Decision Guide](./AD-Decision-Guide.md): use findings to decide what to investigate next, including how to validate discovered credentials against exposed services.
+**Not sure what to do with a finding?** Open the [AD Decision Guide](./AD-Decision-Guide.md). It maps discoveries to the next useful check, including how to validate credentials against exposed services.
+
 1. [01 - Discovery and enumeration](./01-Discovery-and-Enumeration.md): identify the domain and Domain Controller, discover the DNS FQDN when it is unknown, query LDAP, enumerate SMB/RPC and collect BloodHound data.
 2. [02 - Kerberos](./02-Kerberos.md): once Kerberos has been identified, understand ticket flow, choose between AS-REP Roasting and Kerberoasting based on the evidence, and recognise related ticket techniques.
 3. [03 - Authentication assessment](./03-Authentication-Attacks.md): validate known credentials and understand password-spraying and relay conditions.
