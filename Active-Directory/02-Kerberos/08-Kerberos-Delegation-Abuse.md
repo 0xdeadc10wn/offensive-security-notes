@@ -139,8 +139,8 @@ The key question is not simply “Is RBCD configured?” It is:
 **Kali / Linux**
 
 ~~~bash
-# Read the RBCD descriptor configured on a target computer object.
-impacket-rbcd -delegate-to __TARGET_COMPUTER__ -action read '__DOMAIN_FQDN__/__USERNAME__' -dc-ip __DC_IP__
+# Read the RBCD descriptor configured on the target computer account. Supply its sAMAccountName, commonly with the trailing dollar sign.
+impacket-rbcd -delegate-to __TARGET_COMPUTER_ACCOUNT__ -action read '__DOMAIN_FQDN__/__USERNAME__' -dc-ip __DC_IP__
 ~~~
 
 This reads the configured relationship. It does not prove that the current account can modify it.
