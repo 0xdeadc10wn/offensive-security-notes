@@ -6,7 +6,7 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 
 - **Core**: prioritise for hands-on OSCP-style practice.
 - **Additional**: useful techniques to recognise and practise when a lab exposes the right conditions.
-- A link in the **Current reference** column opens relevant material already in the repository. Each listed technique links to a dedicated command-focused guide where available; the original overview files remain useful as methodology references.
+- The **Current reference** column links to the most relevant guide in this repository.
 - Guides are separated by technique so the index stays a checklist rather than becoming one giant chapter.
 
 ## 1. Credential access and authentication attacks
@@ -14,8 +14,6 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 | Attack | Priority | Current reference |
 |---|---|---|
 | Password Spraying | Core | [Password Spraying](./Attacks/Credential-Attacks/Password-Spraying.md) |
-| AS-REP Roasting | Core | [AS-REP Roasting](./Attacks/Credential-Attacks/AS-REP-Roasting.md) |
-| Kerberoasting | Core | [Kerberoasting](./Attacks/Credential-Attacks/Kerberoasting.md) |
 | Credential Hunting | Core | [Credential Hunting](./Attacks/Credential-Attacks/Credential-Hunting.md) |
 | Group Policy Preferences (GPP) Password Extraction | Additional | [GPP Password Extraction](./Attacks/Credential-Attacks/GPP-Password-Extraction.md) |
 | Cached Credential Discovery | Additional | [Cached Credential Discovery](../Windows/Attacks/Credential-Discovery/Cached-Credentials.md) |
@@ -25,15 +23,18 @@ A practical attack catalogue for authorised labs and OSCP/PEN-200 preparation. T
 | DCSync | Core · Requires replication rights | [DCSync](./Attacks/Credential-Attacks/DCSync.md) |
 | NTDS.dit extraction through a Volume Shadow Copy | Additional | [NTDS.dit via VSS](./Attacks/Credential-Attacks/NTDS-dit-VSS.md) |
 
-## 2. NTLM hash and Kerberos ticket attacks
+## 2. Kerberos ticket and NTLM hash attacks
 
 | Attack | Priority | Current reference |
 |---|---|---|
-| Pass-the-Hash (PtH) | Core | [Pass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Hash.md) |
-| Overpass-the-Hash | Core | [Overpass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Overpass-the-Hash.md) |
-| Pass-the-Ticket (PtT) | Core | [Pass-the-Ticket](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Ticket.md) |
-| Silver Ticket | Additional | [Golden and Silver Tickets](./Attacks/Hash-and-Ticket-Attacks/Golden-and-Silver-Tickets.md) |
-| Golden Ticket | Additional | [Golden and Silver Tickets](./Attacks/Hash-and-Ticket-Attacks/Golden-and-Silver-Tickets.md) |
+| AS-REP Roasting | Core | [AS-REP Roasting](./02-Kerberos/02-AS-REP-Roasting.md) |
+| Kerberoasting | Core | [Kerberoasting](./02-Kerberos/03-Kerberoasting.md) |
+| Pass-the-Ticket (PtT) | Core | [Pass-the-Ticket](./02-Kerberos/04-Pass-the-Ticket.md) |
+| Overpass-the-Hash / Pass-the-Key | Core | [Overpass-the-Hash](./02-Kerberos/05-Overpass-the-Hash.md) |
+| Silver Ticket | Additional | [Silver Ticket](./02-Kerberos/06-Silver-Ticket.md) |
+| Golden Ticket | Additional | [Golden Ticket](./02-Kerberos/07-Golden-Ticket.md) |
+| Kerberos Delegation Abuse | Additional | [Delegation Abuse](./02-Kerberos/08-Kerberos-Delegation-Abuse.md) |
+| Pass-the-Hash (PtH) | Core · NTLM | [Pass-the-Hash](./Attacks/Hash-and-Ticket-Attacks/Pass-the-Hash.md) |
 
 ## 3. Lateral movement and remote execution
 
@@ -65,12 +66,14 @@ These are Windows host privilege-escalation techniques, not attacks against the 
 | Windows token privilege abuse (for example, SeBackupPrivilege, SeRestorePrivilege and SeImpersonatePrivilege) | Core | [Token Privileges](../Windows/Attacks/Privilege-Escalation/Token-Privileges.md) |
 | Scheduled task abuse | Core | [Scheduled Task Abuse](../Windows/Attacks/Privilege-Escalation/Scheduled-Task-Abuse.md) |
 
-## Dedicated guide layout as pages are written
-
-The attack-specific pages will be added incrementally under this layout:
+## Dedicated guide layout
 
 ~~~text
 Active-Directory/
+├── 02-Kerberos/
+│   ├── README.md
+│   ├── 01-Kerberos-Fundamentals.md
+│   └── one file per Kerberos technique
 └── Attacks/
     ├── Credential-Attacks/
     ├── Hash-and-Ticket-Attacks/
@@ -82,7 +85,7 @@ Windows/
     └── Privilege-Escalation/
 ~~~
 
-The current overview guides remain useful as workflow and reference material. Dedicated attack pages hold the practical commands and procedure.
+The Kerberos folder is the dedicated home for Kerberos fundamentals, ticket techniques and delegation. The other attack folders hold non-Kerberos credential, lateral-movement and privilege-escalation guides.
 
 ## Required structure for every dedicated attack guide
 
@@ -105,6 +108,6 @@ See the [Command and Placeholder Style Guide](../COMMAND-STYLE.md) for the full 
 
 ## Scope boundaries
 
-The initial roadmap intentionally excludes dedicated guides for AD CS ESC paths, Shadow Credentials, Resource-Based Constrained Delegation, DCShadow, advanced forest-trust attacks and other enterprise-focused techniques. They can be added later if they become relevant to the next certification stage.
+The initial roadmap still excludes dedicated guides for AD CS ESC paths, Shadow Credentials, DCShadow, advanced forest-trust attacks and other enterprise-focused techniques. They can be added later if they become relevant to the next certification stage.
 
 **A topic marked Core is a study priority, not a guarantee that it will appear in any particular exam or lab.**
