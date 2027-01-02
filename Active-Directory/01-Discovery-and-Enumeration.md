@@ -27,29 +27,131 @@ nmap -Pn -sV -p 53,88,135,139,389,445,464,636,3268,3269 __TARGET_IP__
 | `-p` | Flag/option | Selects the ports to scan. The numbers after it are the TCP port list. |
 
 
-If the domain name is known, query its service records:
+## 1A. Identify the domain when the FQDN is unknown
+
+Do not run LDAP/Kerberos SRV queries with a guessed domain. During the first pass, you may know only the target IP and that ports such as 53, 88, 389 or 445 are open. Find a domain clue first, then confirm it.
+
+### Method 1: LDAP RootDSE (best first check when LDAP is reachable)
+
+RootDSE is a directory-server entry that can disclose naming-context information without knowing the domain base DN. Anonymous queries may be allowed or denied.
 
 ~~~bash
-# Ask DNS for the specified domain service record.
-dig @__DC_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
-# Ask DNS for the specified domain service record.
-dig @__DC_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
+# Ask LDAP for RootDSE attributes without supplying a domain search base.
+ldapsearch -x -H ldap://__DC_IP__ -s base -b '' '(objectClass=*)' defaultNamingContext rootDomainNamingContext namingContexts dnsHostName
+~~~
+
+Useful output may look like:
+
+~~~text
+defaultNamingContext: DC=corp,DC=example,DC=local
+dnsHostName: dc01.corp.example.local
+~~~
+
+Convert the naming context into the DNS domain by joining the values after each DC= with dots:
+
+~~~text
+DC=corp,DC=example,DC=local  ->  corp.example.local
+~~~
+
+This gives you a candidate `__DOMAIN_FQDN__`. Use `dnsHostName` to cross-check the host/domain relationship.
+
+If anonymous RootDSE is denied, repeat with a valid domain credential using an LDAP client that supports a bind, or move to the SMB/RPC clues below. A denied anonymous query does not prove LDAP has no useful information.
+
+### Method 2: SMB/NetBIOS information
+
+~~~bash
+# Ask NetExec for the SMB host and domain information it can identify.
+nxc smb __DC_IP__
+# Try broader SMB, NetBIOS and RPC enumeration when permitted.
+enum4linux-ng -A __DC_IP__
+~~~
+
+The output may reveal a computer name and a **NetBIOS domain/workgroup name**. Treat that as a clue, not automatically as the DNS FQDN. For example, `CORP` may be the NetBIOS name while the DNS domain is `corp.example.local`.
+
+### Method 3: DNS reverse lookup
+
+If DNS is exposed on the target, a reverse lookup may return a hostname:
+
+~~~bash
+# Ask the DNS server at the target IP to resolve the target IP back to a hostname.
+dig @__DNS_SERVER_IP__ -x __DC_IP__ +short
+~~~
+
+A PTR answer such as `dc01.corp.example.local.` can reveal a candidate suffix. PTR records may be missing or incorrect, so verify the result with RootDSE or forward DNS queries.
+
+### Method 4: clues from an existing Windows session
+
+If you already have a shell on a domain-joined Windows machine, these can reveal the logon domain or UPN suffix. They are not available from a Kali-only foothold.
+
+**CMD.exe**
+
+~~~cmd
+REM Display the DNS domain of the current logon, when available.
+echo %USERDNSDOMAIN%
+REM Display the NetBIOS logon domain.
+echo %USERDOMAIN%
+REM Display the current user's UPN.
+whoami /upn
+~~~
+
+**PowerShell**
+
+~~~powershell
+# Display the DNS domain of the current logon, when available.
+$env:USERDNSDOMAIN
+# Display the NetBIOS logon domain.
+$env:USERDOMAIN
+# Display the current user's UPN.
+whoami /upn
+~~~
+
+`USERDOMAIN` is commonly the short NetBIOS name. `USERDNSDOMAIN` or the UPN suffix may provide the DNS-style domain, but a UPN suffix can be configured as an alternate suffix. Confirm before using it as the AD DNS domain.
+
+### Once you have a confirmed FQDN, query the SRV records
+
+Use the IP address of the DNS server you are querying. In a simple lab this is often the DC IP, but a DNS server and a Domain Controller are not conceptually the same thing.
+
+**Kali/Linux with dig**
+
+~~~bash
+# Find LDAP service records for the confirmed domain.
+dig @__DNS_SERVER_IP__ _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+# Find Kerberos service records for the confirmed domain.
+dig @__DNS_SERVER_IP__ _kerberos._tcp.__DOMAIN_FQDN__ SRV
+# Find Kerberos service records for the confirmed domain's site-independent locator.
+dig @__DNS_SERVER_IP__ _kerberos._tcp.dc._msdcs.__DOMAIN_FQDN__ SRV
+~~~
+
+**Alternative: nslookup (Linux or Windows CMD.exe)**
+
+~~~text
+nslookup -type=SRV _ldap._tcp.dc._msdcs.__DOMAIN_FQDN__ __DNS_SERVER_IP__
+nslookup -type=SRV _kerberos._tcp.__DOMAIN_FQDN__ __DNS_SERVER_IP__
+~~~
+
+**PowerShell alternative**
+
+~~~powershell
+# Query the LDAP SRV record using the specified DNS server.
+Resolve-DnsName -Name '_ldap._tcp.dc._msdcs.__DOMAIN_FQDN__' -Type SRV -Server __DNS_SERVER_IP__
+# Query the Kerberos SRV record using the specified DNS server.
+Resolve-DnsName -Name '_kerberos._tcp.__DOMAIN_FQDN__' -Type SRV -Server __DNS_SERVER_IP__
 ~~~
 
 **Command breakdown**
 
 | Part | Type | Meaning |
 |---|---|---|
-| `dig` | Command/tool | Sends a DNS query and displays the DNS response. |
-| `__DC_IP__` | Placeholder | IP address of the Domain Controller. |
-| `@` | Fixed syntax | Tells dig that the next value is the DNS server to query. |
-| `__DOMAIN_FQDN__` | Placeholder | Full DNS domain name, for example corp.example.local. |
-| `SRV` | Argument / query value | DNS record type used to request service records, which can identify a service host and port. |
-| `_ldap._tcp.dc._msdcs` | Fixed syntax | Fixed DNS service-record name used to locate LDAP on Domain Controllers. |
-| `_kerberos._tcp` | Fixed syntax | Fixed DNS service-record name used to locate Kerberos over TCP. |
+| `__DC_IP__` | Placeholder | IP address of the suspected Domain Controller / LDAP server |
+| `__DNS_SERVER_IP__` | Placeholder | IP address of the DNS server receiving the query; it may be the DC in a lab |
+| `__DOMAIN_FQDN__` | Placeholder | Confirmed DNS domain, for example `corp.example.local`; do not put only the short NetBIOS name here |
+| `_ldap._tcp.dc._msdcs` | Fixed syntax | DNS service-record label used to locate LDAP on a Domain Controller |
+| `_kerberos._tcp` | Fixed syntax | DNS service-record label used to locate Kerberos over TCP |
+| `SRV` / `-Type SRV` / `-type=SRV` | Record type | Requests service records containing service target and port information |
+| `@__DNS_SERVER_IP__` | dig syntax | Tells dig which DNS server to query |
+| `-Server` | PowerShell parameter | Selects the DNS server for `Resolve-DnsName` |
 
-
-These records can identify directory and Kerberos services. Confirm the discovered hostnames and IP addresses.
+A missing SRV response can mean the record is absent, the wrong DNS server/domain was queried, or DNS access is restricted. It does not by itself prove that the host is not a Domain Controller. Continue with LDAP, SMB, RPC and the other confirmed service evidence.
 
 ## 2. Identify LDAP naming contexts
 
